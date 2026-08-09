@@ -9456,6 +9456,855 @@
         grid-template-columns: 1fr 1fr !important
       }
     }
+    /* ★ 对战工厂模式徽章：紧凑小号，不挤压标题 */
+    #facModeTag[hidden] {
+      display: none
+    }
+
+    #facModeTag {
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #e3350d, #b3188d 60%, #5a2fb0);
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+      letter-spacing: 0;
+      white-space: nowrap;
+      vertical-align: middle
+    }
+
+    /* ★ 工厂右上角：徽章两行紧凑显示；按钮组内部不拆行（两按钮始终同行）；
+       宽度充足时按钮组固定在第一行右上角（nowrap），仅极窄屏才允许整组换行 */
+    #factory .scrHead {
+      min-height: 54px
+    }
+
+    @media screen and (min-width: 351px) {
+      #factory .scrHead {
+        flex-wrap: nowrap
+      }
+    }
+
+    @media screen and (max-width: 350px) {
+      #factory .scrHead {
+        flex-wrap: wrap;
+        row-gap: 6px
+      }
+    }
+
+    #facModeTag {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #e3350d, #b3188d 60%, #5a2fb0);
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-left: 8px;
+      line-height: 1.35;
+      white-space: nowrap;
+      vertical-align: middle
+    }
+
+    .facBtns {
+      display: flex;
+      gap: 8px;
+      flex: none;
+      margin-left: 12px
+    }
+
+    #facBack,
+    #facReset {
+      white-space: normal;
+      word-break: break-all;
+      line-height: 1.4;
+      min-width: 80px;
+      padding: 6px 12px
+    }
+
+    /* ============ 对战大厅 ============ */
+    #hall {
+      position: relative
+    }
+
+    #hall .scrBody {
+      position: relative;
+      overflow-y: auto;
+      z-index: 1
+    }
+
+    /* 氛围：顶部光晕 + 底部光带 + 漂浮光点（跟随主题变量；fixed 于大厅内不随内容滚动） */
+    .hallAtmo {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0
+    }
+
+    .hallAtmo::before {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      height: 70%;
+      background: radial-gradient(ellipse at 50% 40%, var(--hc-atmo, rgba(159, 232, 255, .14)), transparent 65%);
+      filter: blur(6px)
+    }
+
+    .hallAtmo::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -40px;
+      height: 130px;
+      background: radial-gradient(ellipse at 50% 100%, var(--hc-atmo2, rgba(255, 217, 59, .1)), transparent 70%)
+    }
+
+    .hallAtmo i {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(159, 232, 255, .55);
+      box-shadow: 0 0 8px rgba(159, 232, 255, .5);
+      animation: hallRise linear infinite;
+      opacity: 0
+    }
+
+    .hallAtmo i:nth-child(1) { left: 8%; top: 70%; animation-duration: 11s; animation-delay: 0s }
+    .hallAtmo i:nth-child(2) { left: 18%; top: 80%; animation-duration: 14s; animation-delay: 2s; background: rgba(255, 217, 59, .5); box-shadow: 0 0 8px rgba(255, 217, 59, .45) }
+    .hallAtmo i:nth-child(3) { left: 32%; top: 75%; animation-duration: 12s; animation-delay: 4s }
+    .hallAtmo i:nth-child(4) { left: 45%; top: 85%; animation-duration: 16s; animation-delay: 1s; background: rgba(190, 140, 255, .5); box-shadow: 0 0 8px rgba(190, 140, 255, .45) }
+    .hallAtmo i:nth-child(5) { left: 60%; top: 72%; animation-duration: 13s; animation-delay: 3s }
+    .hallAtmo i:nth-child(6) { left: 72%; top: 82%; animation-duration: 15s; animation-delay: 5s; background: rgba(255, 217, 59, .45); box-shadow: 0 0 8px rgba(255, 217, 59, .4) }
+    .hallAtmo i:nth-child(7) { left: 84%; top: 76%; animation-duration: 12s; animation-delay: 2.5s }
+    .hallAtmo i:nth-child(8) { left: 93%; top: 84%; animation-duration: 17s; animation-delay: 6s; background: rgba(190, 140, 255, .45); box-shadow: 0 0 8px rgba(190, 140, 255, .4) }
+
+    @keyframes hallRise {
+      0% { transform: translateY(0) scale(.6); opacity: 0 }
+      12% { opacity: .9 }
+      85% { opacity: .5 }
+      100% { transform: translateY(-520px) scale(1.15); opacity: 0 }
+    }
+
+    /* ★ 大厅卡片主题变量（默认=经典暗色）；各主题在下方覆盖 */
+    #hallGrid {
+      --hc-atmo: rgba(159, 232, 255, .14);
+      --hc-atmo2: rgba(255, 217, 59, .1);
+      --hc-base: linear-gradient(165deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03) 55%, rgba(0, 0, 0, .12));
+      --hc-gold: radial-gradient(ellipse at 120% -30%, rgba(255, 217, 59, .3), transparent 55%), radial-gradient(ellipse at -30% 120%, rgba(227, 53, 13, .22), transparent 55%), linear-gradient(165deg, #3d3358, #241d40 78%);
+      --hc-blue: radial-gradient(ellipse at 120% -30%, rgba(90, 160, 255, .32), transparent 55%), radial-gradient(ellipse at -30% 120%, rgba(159, 232, 255, .16), transparent 55%), linear-gradient(165deg, #2f3d5e, #1d2742 78%);
+      --hc-lock: radial-gradient(ellipse at 120% -30%, rgba(190, 140, 255, .1), transparent 55%), linear-gradient(165deg, rgba(255, 255, 255, .07), rgba(20, 16, 42, .4) 80%);
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(255, 217, 59, .34), transparent 52%), radial-gradient(ellipse at 110% 110%, rgba(227, 53, 13, .26), transparent 55%), linear-gradient(165deg, #463a62, #281f49 80%);
+      --hc-line: rgba(255, 255, 255, .14);
+      --hc-hl: rgba(255, 255, 255, .5);
+      --hc-corner: rgba(255, 255, 255, .08);
+      --hc-title: #fff;
+      --hc-desc: rgba(255, 255, 255, .7);
+      --hc-title-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+      --hc-icon-line: rgba(255, 255, 255, .22);
+      --hc-icon-glow: rgba(255, 217, 59, .22);
+      --hc-tag-bg: linear-gradient(135deg, #ffd93b, #f2b705);
+      --hc-tag-txt: #1c1836;
+      --hc-tag-shadow: 0 3px 10px rgba(242, 183, 5, .35);
+      --hc-tag-alt-bg: linear-gradient(135deg, #9fe8ff, #5aa0ff);
+      --hc-tag-alt-txt: #10203a;
+      --hc-tag-alt-shadow: 0 3px 10px rgba(90, 160, 255, .35);
+      --hc-lock-tag: rgba(255, 255, 255, .14);
+      --hc-lock-tag-txt: rgba(255, 255, 255, .65);
+      --hc-btn-bg: rgba(255, 255, 255, .14);
+      --hc-btn-line: rgba(255, 255, 255, .22);
+      --hc-btn-txt: #fff;
+      --hc-btn-glow: rgba(255, 217, 59, .25);
+      --hc-hero-btn: linear-gradient(135deg, #ffd93b, #f2a805);
+      --hc-hero-btn-txt: #2b1d00;
+      --hc-hero-btn-glow: rgba(242, 183, 5, .4);
+      --hc-blue-btn: linear-gradient(135deg, #9fe8ff, #3f8fe0);
+      --hc-blue-btn-txt: #0c2440;
+      --hc-blue-btn-glow: rgba(63, 143, 224, .45);
+      --hc-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+      --hc-hover: 0 24px 52px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .2), 0 0 34px rgba(255, 217, 59, .14);
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 20px;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px
+    }
+
+    .hallCard {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px 20px 18px;
+      border-radius: 22px;
+      background: var(--hc-base);
+      border: 1px solid var(--hc-line);
+      box-shadow: var(--hc-shadow), inset 0 1px 0 var(--hc-hl);
+      cursor: pointer;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+      animation: hallCardIn .5s cubic-bezier(.2, 1.4, .4, 1) both;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease
+    }
+
+    .hallCard:nth-child(1) { animation-delay: 0s }
+    .hallCard:nth-child(2) { animation-delay: .08s }
+    .hallCard:nth-child(3) { animation-delay: .16s }
+
+    @keyframes hallCardIn {
+      from { opacity: 0; transform: translateY(26px) scale(.96) }
+      to { opacity: 1; transform: translateY(0) scale(1) }
+    }
+
+    .hallCard:hover {
+      transform: translateY(-7px);
+      box-shadow: var(--hc-hover)
+    }
+
+    /* 每卡主题色 */
+    .hallCard.theme-gold {
+      background: var(--hc-gold)
+    }
+
+    .hallCard.theme-blue {
+      background: var(--hc-blue)
+    }
+
+    .hallCard.theme-lock {
+      background: var(--hc-lock);
+      border-style: dashed;
+      border-color: var(--hc-line)
+    }
+
+    .hallCard.theme-lock .hcTag {
+      background: var(--hc-lock-tag);
+      color: var(--hc-lock-tag-txt);
+      box-shadow: none
+    }
+
+    .hallCard.locked:hover {
+      border-color: var(--hc-line)
+    }
+
+    /* 顶部高光线 */
+    .hallCard::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 14%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--hc-hl), transparent)
+    }
+
+    /* 斜切角 */
+    .hallCard .hcCorner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, transparent 50%, var(--hc-corner) 50%);
+      pointer-events: none
+    }
+
+    .hallCard .hcIcon {
+      width: 66px;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .22), rgba(255, 255, 255, .05) 62%);
+      border: 1px solid var(--hc-icon-line);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .35), inset 0 1px 0 var(--hc-hl)
+    }
+
+    .hallCard .hcBody {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-width: 0
+    }
+
+    .hallCard .hcTitle {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--hc-title);
+      letter-spacing: 1px;
+      line-height: 1.35;
+      text-shadow: var(--hc-title-shadow)
+    }
+
+    .hallCard .hcDesc {
+      font-size: 12.5px;
+      color: var(--hc-desc);
+      line-height: 1.85;
+      flex: 1
+    }
+
+    .hallCard .hcTag {
+      align-self: flex-start;
+      width: fit-content;
+      max-width: 100%;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--hc-tag-txt);
+      background: var(--hc-tag-bg);
+      padding: 3px 12px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      box-shadow: var(--hc-tag-shadow)
+    }
+
+    .hallCard .hcTag.alt {
+      background: var(--hc-tag-alt-bg);
+      color: var(--hc-tag-alt-txt);
+      box-shadow: var(--hc-tag-alt-shadow)
+    }
+
+    .hallCard .hcBtn {
+      align-self: stretch;
+      text-align: center;
+      padding: 10px 0;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--hc-btn-txt);
+      background: var(--hc-btn-bg);
+      border: 1px solid var(--hc-btn-line);
+      transition: background .18s ease, transform .18s ease, box-shadow .18s ease
+    }
+
+    .hallCard:hover .hcBtn {
+      background: var(--hc-btn-glow);
+      box-shadow: 0 0 18px var(--hc-btn-glow)
+    }
+
+    .hallCard .hcBtn:hover {
+      transform: scale(1.03)
+    }
+
+    /* ★ 主玩法大卡：横跨整行、左右布局、金橙主题 */
+    .hallCard.hero {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: 26px;
+      padding: 30px 30px 26px;
+      border-radius: 26px;
+      background: var(--hc-hero)
+    }
+
+    .hallCard.hero .hcIcon {
+      width: 98px;
+      height: 98px;
+      font-size: 50px;
+      flex: none;
+      border-radius: 26px;
+      border-width: 2px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .5), 0 0 44px var(--hc-icon-glow), inset 0 1px 0 var(--hc-hl)
+    }
+
+    .hallCard.hero .hcBody {
+      flex: 1;
+      min-width: 0
+    }
+
+    .hallCard.hero .hcTitle {
+      font-size: 24px
+    }
+
+    .hallCard.hero .hcDesc {
+      font-size: 13.5px;
+      max-width: 560px;
+      line-height: 1.9;
+      color: var(--hc-desc)
+    }
+
+    .hallCard.hero .hcBtn {
+      align-self: stretch;
+      flex: none;
+      min-width: 150px;
+      padding: 12px 0;
+      font-size: 15px;
+      background: var(--hc-hero-btn);
+      color: var(--hc-hero-btn-txt);
+      border: none;
+      box-shadow: 0 6px 18px var(--hc-hero-btn-glow)
+    }
+
+    .hallCard.hero:hover .hcBtn {
+      box-shadow: 0 6px 24px var(--hc-hero-btn-glow)
+    }
+
+    .hallCard.hero .hcBtn:hover {
+      transform: scale(1.04)
+    }
+
+    /* ★ 副卡：反转对战主题（蓝紫） */
+    .hallCard.theme-blue .hcIcon {
+      border-color: rgba(159, 232, 255, .3);
+      animation: hcPulse 3.2s ease-in-out infinite
+    }
+
+    @keyframes hcPulse {
+      0%,
+      100% {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, .35), 0 0 0 rgba(90, 160, 255, 0)
+      }
+
+      50% {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, .35), 0 0 22px rgba(90, 160, 255, .45)
+      }
+    }
+
+    .hallCard.theme-blue .hcBtn {
+      background: var(--hc-blue-btn);
+      color: var(--hc-blue-btn-txt);
+      border: none;
+      box-shadow: 0 6px 18px var(--hc-blue-btn-glow), 0 0 16px rgba(90, 160, 255, .28)
+    }
+
+    .hallCard.theme-blue:hover .hcBtn {
+      box-shadow: 0 6px 24px var(--hc-blue-btn-glow)
+    }
+
+    /* 锁定卡 */
+    .hallCard.locked {
+      cursor: not-allowed
+    }
+
+    .hallCard.locked:hover {
+      transform: none;
+      box-shadow: var(--hc-shadow)
+    }
+
+    .hallCard.locked .hcIcon {
+      filter: grayscale(.8);
+      opacity: .75;
+      animation: hcLockBreath 3s ease-in-out infinite
+    }
+
+    @keyframes hcLockBreath {
+      0%,
+      100% {
+        opacity: .55
+      }
+
+      50% {
+        opacity: .9
+      }
+    }
+
+    .hallCard.locked .hcBtn {
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .hallCard.locked:hover .hcBtn {
+      background: rgba(255, 255, 255, .1)
+    }
+
+    /* ================= 主题适配 =================
+       界面背景设置（暗色/浅色/跟随对话框风格）驱动 body 的 bgLight / dlgStyle-* 类 */
+
+    /* --- 浅色界面（bgLight） --- */
+    body.bgLight #hallGrid {
+      --hc-atmo: rgba(42, 109, 212, .1);
+      --hc-atmo2: rgba(242, 183, 5, .12);
+      --hc-base: linear-gradient(165deg, #ffffff, #f2edde 60%, #e9e2cd);
+      --hc-gold: radial-gradient(ellipse at 120% -30%, rgba(242, 183, 5, .22), transparent 55%), linear-gradient(165deg, #fff6dd, #ffe9ae 85%);
+      --hc-blue: radial-gradient(ellipse at 120% -30%, rgba(63, 143, 224, .18), transparent 55%), linear-gradient(165deg, #e9f5ff, #cfe6fa 85%);
+      --hc-lock: linear-gradient(165deg, #f6f4ec, #e7e2d2 85%);
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(242, 183, 5, .3), transparent 52%), linear-gradient(165deg, #fff3d0, #ffdf9e 85%);
+      --hc-line: rgba(38, 35, 58, .16);
+      --hc-hl: rgba(255, 255, 255, .95);
+      --hc-corner: rgba(38, 35, 58, .06);
+      --hc-title: #2b2440;
+      --hc-desc: rgba(60, 55, 80, .74);
+      --hc-title-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+      --hc-icon-line: rgba(38, 35, 58, .18);
+      --hc-icon-glow: rgba(242, 183, 5, .35);
+      --hc-btn-bg: #2a6dd4;
+      --hc-btn-line: #2a6dd4;
+      --hc-btn-txt: #fff;
+      --hc-btn-glow: rgba(42, 109, 212, .25);
+      --hc-hero-btn: linear-gradient(135deg, #ffd93b, #f2a805);
+      --hc-hero-btn-txt: #2b1d00;
+      --hc-hero-btn-glow: rgba(242, 183, 5, .45);
+      --hc-blue-btn: linear-gradient(135deg, #5aa0ff, #2a6dd4);
+      --hc-blue-btn-txt: #fff;
+      --hc-blue-btn-glow: rgba(42, 109, 212, .45);
+      --hc-shadow: 0 14px 30px rgba(60, 55, 90, .16);
+      --hc-hover: 0 22px 44px rgba(60, 55, 90, .24), 0 0 0 1px rgba(42, 109, 212, .25), 0 0 26px rgba(242, 183, 5, .2);
+      --hc-lock-tag: rgba(38, 35, 58, .1);
+      --hc-lock-tag-txt: rgba(38, 35, 58, .55)
+    }
+
+    /* --- 霓虹 --- */
+    body.dlgStyle-neon #hallGrid {
+      --hc-atmo: rgba(0, 255, 255, .12);
+      --hc-atmo2: rgba(255, 0, 200, .1);
+      --hc-base: linear-gradient(165deg, #140b36, #0e0728 80%);
+      --hc-gold: radial-gradient(ellipse at 120% -30%, rgba(255, 200, 0, .2), transparent 55%), linear-gradient(165deg, #2a1d5e, #170e3a 85%);
+      --hc-blue: radial-gradient(ellipse at 120% -30%, rgba(0, 255, 255, .18), transparent 55%), linear-gradient(165deg, #12264e, #0b1834 85%);
+      --hc-lock: linear-gradient(165deg, rgba(255, 255, 255, .04), rgba(0, 0, 0, .3) 80%);
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(255, 200, 0, .22), transparent 52%), linear-gradient(165deg, #33236e, #1b1148 85%);
+      --hc-line: rgba(0, 255, 255, .45);
+      --hc-hl: rgba(0, 255, 255, .8);
+      --hc-corner: rgba(0, 255, 255, .1);
+      --hc-title: #fff;
+      --hc-desc: rgba(220, 240, 255, .72);
+      --hc-title-shadow: 0 0 12px rgba(0, 255, 255, .6);
+      --hc-icon-line: rgba(0, 255, 255, .5);
+      --hc-icon-glow: rgba(0, 255, 255, .4);
+      --hc-btn-bg: rgba(0, 255, 255, .18);
+      --hc-btn-line: rgba(0, 255, 255, .6);
+      --hc-btn-txt: #eaffff;
+      --hc-btn-glow: rgba(0, 255, 255, .3);
+      --hc-hero-btn: linear-gradient(135deg, #00ffd5, #00b3ff);
+      --hc-hero-btn-txt: #00281f;
+      --hc-hero-btn-glow: rgba(0, 255, 213, .45);
+      --hc-blue-btn: linear-gradient(135deg, #ff2fd6, #8a2fd6);
+      --hc-blue-btn-txt: #fff;
+      --hc-blue-btn-glow: rgba(255, 47, 214, .45);
+      --hc-shadow: 0 14px 34px rgba(0, 0, 0, .5), 0 0 20px rgba(0, 255, 255, .08);
+      --hc-hover: 0 24px 52px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 255, 255, .7), 0 0 34px rgba(0, 255, 255, .3);
+      --hc-lock-tag: rgba(255, 255, 255, .1);
+      --hc-lock-tag-txt: rgba(200, 220, 255, .55)
+    }
+
+    /* --- 羊皮纸 --- */
+    body.dlgStyle-paper #hallGrid {
+      --hc-atmo: rgba(190, 140, 60, .12);
+      --hc-atmo2: rgba(190, 140, 60, .14);
+      --hc-base: linear-gradient(165deg, #f9efd6, #ecdbba 85%);
+      --hc-gold: linear-gradient(165deg, #fbe9bf, #f0d49a 85%);
+      --hc-blue: linear-gradient(165deg, #e8e4d8, #d6d2c2 85%);
+      --hc-lock: linear-gradient(165deg, #f4ecdc, #e2d8bf 85%);
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(200, 150, 60, .25), transparent 52%), linear-gradient(165deg, #fdeec8, #f2dba4 85%);
+      --hc-line: rgba(122, 92, 40, .4);
+      --hc-hl: rgba(255, 250, 230, .95);
+      --hc-corner: rgba(122, 92, 40, .08);
+      --hc-title: #5a4020;
+      --hc-desc: rgba(90, 70, 40, .78);
+      --hc-title-shadow: 0 1px 0 rgba(255, 252, 240, .6);
+      --hc-icon-line: rgba(122, 92, 40, .3);
+      --hc-icon-glow: rgba(190, 140, 60, .35);
+      --hc-btn-bg: #a97c2e;
+      --hc-btn-line: #a97c2e;
+      --hc-btn-txt: #fff8e8;
+      --hc-btn-glow: rgba(169, 124, 46, .3);
+      --hc-hero-btn: linear-gradient(135deg, #e8b04c, #c89030);
+      --hc-hero-btn-txt: #3c2a08;
+      --hc-hero-btn-glow: rgba(200, 144, 48, .45);
+      --hc-blue-btn: linear-gradient(135deg, #8a6a3a, #6b5230);
+      --hc-blue-btn-txt: #fff;
+      --hc-blue-btn-glow: rgba(107, 82, 48, .4);
+      --hc-shadow: 0 14px 30px rgba(90, 70, 40, .2);
+      --hc-hover: 0 22px 44px rgba(90, 70, 40, .3), 0 0 0 1px rgba(200, 150, 60, .5), 0 0 24px rgba(200, 150, 60, .25);
+      --hc-lock-tag: rgba(122, 92, 40, .12);
+      --hc-lock-tag-txt: rgba(90, 70, 40, .55)
+    }
+
+    /* --- 毛玻璃 --- */
+    body.dlgStyle-glass #hallGrid {
+      --hc-atmo: rgba(255, 255, 255, .1);
+      --hc-atmo2: rgba(255, 255, 255, .06);
+      --hc-base: linear-gradient(165deg, rgba(34, 28, 60, .5), rgba(24, 19, 46, .38) 65%);
+      --hc-gold: radial-gradient(ellipse at 120% -30%, rgba(255, 217, 59, .22), transparent 55%), linear-gradient(165deg, rgba(44, 36, 74, .5), rgba(28, 22, 52, .4));
+      --hc-blue: radial-gradient(ellipse at 120% -30%, rgba(90, 160, 255, .22), transparent 55%), linear-gradient(165deg, rgba(36, 44, 78, .5), rgba(24, 30, 58, .4));
+      --hc-lock: linear-gradient(165deg, rgba(28, 24, 50, .35), rgba(18, 15, 36, .28));
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(255, 217, 59, .24), transparent 52%), linear-gradient(165deg, rgba(50, 40, 84, .52), rgba(30, 24, 58, .42));
+      --hc-line: rgba(255, 255, 255, .4);
+      --hc-hl: rgba(255, 255, 255, .8);
+      --hc-corner: rgba(255, 255, 255, .12);
+      --hc-title: #fff;
+      --hc-desc: rgba(255, 255, 255, .88);
+      --hc-title-shadow: 0 1px 3px rgba(0, 0, 0, .65);
+      --hc-icon-line: rgba(255, 255, 255, .45);
+      --hc-icon-glow: rgba(255, 217, 59, .3);
+      --hc-btn-bg: rgba(255, 255, 255, .26);
+      --hc-btn-line: rgba(255, 255, 255, .5);
+      --hc-btn-txt: #fff;
+      --hc-btn-glow: rgba(255, 255, 255, .3);
+      --hc-hero-btn: linear-gradient(135deg, rgba(255, 217, 59, .85), rgba(242, 168, 5, .85));
+      --hc-hero-btn-txt: #2b1d00;
+      --hc-hero-btn-glow: rgba(255, 217, 59, .5);
+      --hc-blue-btn: linear-gradient(135deg, rgba(159, 232, 255, .85), rgba(63, 143, 224, .85));
+      --hc-blue-btn-txt: #0c2440;
+      --hc-blue-btn-glow: rgba(90, 160, 255, .5);
+      --hc-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+      --hc-hover: 0 22px 46px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .6), 0 0 30px rgba(255, 255, 255, .25);
+      --hc-lock-tag: rgba(255, 255, 255, .12);
+      --hc-lock-tag-txt: rgba(255, 255, 255, .6)
+    }
+
+    /* --- 漫画 --- */
+    body.dlgStyle-comic #hallGrid {
+      --hc-atmo: rgba(255, 107, 87, .12);
+      --hc-atmo2: rgba(255, 217, 59, .14);
+      --hc-base: linear-gradient(165deg, #fff1e8, #ffdcc8 85%);
+      --hc-gold: linear-gradient(165deg, #ffe9a8, #ffd060 85%);
+      --hc-blue: linear-gradient(165deg, #d6ecff, #a8d4ff 85%);
+      --hc-lock: linear-gradient(165deg, #f2f0ea, #dcd8cc 85%);
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(255, 217, 59, .35), transparent 52%), linear-gradient(165deg, #ffe9a8, #ffd060 85%);
+      --hc-line: rgba(38, 35, 58, .9);
+      --hc-hl: rgba(255, 255, 255, .95);
+      --hc-corner: rgba(38, 35, 58, .08);
+      --hc-title: #26233a;
+      --hc-desc: rgba(40, 35, 58, .78);
+      --hc-title-shadow: 2px 2px 0 rgba(255, 255, 255, .8);
+      --hc-icon-line: rgba(38, 35, 58, .7);
+      --hc-icon-glow: rgba(255, 217, 59, .5);
+      --hc-btn-bg: #ff6b57;
+      --hc-btn-line: #26233a;
+      --hc-btn-txt: #fff;
+      --hc-btn-glow: rgba(255, 107, 87, .35);
+      --hc-hero-btn: linear-gradient(135deg, #ff6b57, #e3350d);
+      --hc-hero-btn-txt: #fff;
+      --hc-hero-btn-glow: rgba(227, 53, 13, .45);
+      --hc-blue-btn: linear-gradient(135deg, #2a6dd4, #1d4f9e);
+      --hc-blue-btn-txt: #fff;
+      --hc-blue-btn-glow: rgba(42, 109, 212, .45);
+      --hc-shadow: 0 8px 0 rgba(38, 35, 58, .9);
+      --hc-hover: 0 14px 0 rgba(38, 35, 58, .9), 0 22px 40px rgba(38, 35, 58, .3);
+      --hc-lock-tag: rgba(38, 35, 58, .1);
+      --hc-lock-tag-txt: rgba(38, 35, 58, .55)
+    }
+
+    /* --- 像素 --- */
+    body.dlgStyle-pixel #hallGrid {
+      --hc-atmo: rgba(88, 200, 240, .1);
+      --hc-atmo2: rgba(143, 240, 196, .08);
+      --hc-base: linear-gradient(165deg, #262240, #161226 85%);
+      --hc-gold: linear-gradient(165deg, #3a3055, #241f47 85%);
+      --hc-blue: linear-gradient(165deg, #1e2f4e, #141f38 85%);
+      --hc-lock: linear-gradient(165deg, rgba(255, 255, 255, .05), rgba(0, 0, 0, .3));
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(88, 200, 240, .2), transparent 52%), linear-gradient(165deg, #332b52, #1e1a30 85%);
+      --hc-line: rgba(88, 200, 240, .55);
+      --hc-hl: rgba(143, 240, 196, .8);
+      --hc-corner: rgba(88, 200, 240, .1);
+      --hc-title: #8ff0c4;
+      --hc-desc: rgba(220, 240, 235, .72);
+      --hc-title-shadow: 2px 2px 0 rgba(0, 0, 0, .6);
+      --hc-icon-line: rgba(88, 200, 240, .5);
+      --hc-icon-glow: rgba(143, 240, 196, .35);
+      --hc-btn-bg: #3ecf6c;
+      --hc-btn-line: #0a2a18;
+      --hc-btn-txt: #06200f;
+      --hc-btn-glow: rgba(62, 207, 108, .35);
+      --hc-hero-btn: linear-gradient(135deg, #3ecf6c, #1d8f45);
+      --hc-hero-btn-txt: #04170b;
+      --hc-hero-btn-glow: rgba(62, 207, 108, .5);
+      --hc-blue-btn: linear-gradient(135deg, #58c8f0, #2a7fb0);
+      --hc-blue-btn-txt: #04161f;
+      --hc-blue-btn-glow: rgba(88, 200, 240, .5);
+      --hc-shadow: 0 6px 0 rgba(0, 0, 0, .55);
+      --hc-hover: 0 10px 0 rgba(0, 0, 0, .55), 0 18px 36px rgba(0, 0, 0, .4);
+      --hc-lock-tag: rgba(255, 255, 255, .1);
+      --hc-lock-tag-txt: rgba(200, 220, 215, .55)
+    }
+
+    /* --- 星际 --- */
+    body.dlgStyle-space #hallGrid {
+      --hc-atmo: rgba(120, 180, 255, .14);
+      --hc-atmo2: rgba(190, 140, 255, .1);
+      --hc-base: linear-gradient(165deg, #182252, #0c1230 85%);
+      --hc-gold: radial-gradient(ellipse at 120% -30%, rgba(255, 200, 90, .2), transparent 55%), linear-gradient(165deg, #243060, #141c44 85%);
+      --hc-blue: radial-gradient(ellipse at 120% -30%, rgba(90, 160, 255, .25), transparent 55%), linear-gradient(165deg, #16264e, #0e1836 85%);
+      --hc-lock: linear-gradient(165deg, rgba(255, 255, 255, .04), rgba(0, 0, 0, .3));
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(255, 200, 90, .26), transparent 52%), radial-gradient(ellipse at 110% 110%, rgba(120, 180, 255, .2), transparent 55%), linear-gradient(165deg, #1e2c5e, #121a42 85%);
+      --hc-line: rgba(120, 180, 255, .32);
+      --hc-hl: rgba(190, 220, 255, .7);
+      --hc-corner: rgba(120, 180, 255, .1);
+      --hc-title: #e8f0ff;
+      --hc-desc: rgba(220, 235, 255, .72);
+      --hc-title-shadow: 0 0 14px rgba(120, 180, 255, .5);
+      --hc-icon-line: rgba(120, 180, 255, .4);
+      --hc-icon-glow: rgba(120, 180, 255, .4);
+      --hc-btn-bg: rgba(120, 180, 255, .2);
+      --hc-btn-line: rgba(120, 180, 255, .5);
+      --hc-btn-txt: #e8f0ff;
+      --hc-btn-glow: rgba(120, 180, 255, .3);
+      --hc-hero-btn: linear-gradient(135deg, #8ab4ff, #5a7fe0);
+      --hc-hero-btn-txt: #08122e;
+      --hc-hero-btn-glow: rgba(120, 180, 255, .5);
+      --hc-blue-btn: linear-gradient(135deg, #b48aff, #7a5ae0);
+      --hc-blue-btn-txt: #16082e;
+      --hc-blue-btn-glow: rgba(150, 130, 255, .5);
+      --hc-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+      --hc-hover: 0 22px 48px rgba(0, 0, 0, .6), 0 0 0 1px rgba(120, 180, 255, .5), 0 0 30px rgba(120, 180, 255, .25);
+      --hc-lock-tag: rgba(255, 255, 255, .1);
+      --hc-lock-tag-txt: rgba(210, 225, 255, .55)
+    }
+
+    /* --- 森林 --- */
+    body.dlgStyle-forest #hallGrid {
+      --hc-atmo: rgba(140, 220, 150, .1);
+      --hc-atmo2: rgba(255, 217, 59, .08);
+      --hc-base: linear-gradient(165deg, #1d3a2a, #123023 85%);
+      --hc-gold: radial-gradient(ellipse at 120% -30%, rgba(255, 200, 90, .18), transparent 55%), linear-gradient(165deg, #2a4a34, #1a3524 85%);
+      --hc-blue: radial-gradient(ellipse at 120% -30%, rgba(120, 200, 255, .2), transparent 55%), linear-gradient(165deg, #1e3f3a, #122b28 85%);
+      --hc-lock: linear-gradient(165deg, rgba(255, 255, 255, .04), rgba(0, 0, 0, .3));
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(255, 200, 90, .24), transparent 52%), radial-gradient(ellipse at 110% 110%, rgba(140, 220, 150, .16), transparent 55%), linear-gradient(165deg, #24492f, #16331f 85%);
+      --hc-line: rgba(140, 220, 150, .28);
+      --hc-hl: rgba(200, 240, 205, .6);
+      --hc-corner: rgba(140, 220, 150, .1);
+      --hc-title: #eaffe8;
+      --hc-desc: rgba(220, 240, 215, .72);
+      --hc-title-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+      --hc-icon-line: rgba(140, 220, 150, .35);
+      --hc-icon-glow: rgba(140, 220, 150, .35);
+      --hc-btn-bg: #3ecf6c;
+      --hc-btn-line: #3ecf6c;
+      --hc-btn-txt: #04170b;
+      --hc-btn-glow: rgba(62, 207, 108, .3);
+      --hc-hero-btn: linear-gradient(135deg, #ffd93b, #e8a805);
+      --hc-hero-btn-txt: #2b1d00;
+      --hc-hero-btn-glow: rgba(255, 217, 59, .45);
+      --hc-blue-btn: linear-gradient(135deg, #58d8a8, #2f9e63);
+      --hc-blue-btn-txt: #042018;
+      --hc-blue-btn-glow: rgba(47, 158, 99, .45);
+      --hc-shadow: 0 14px 30px rgba(0, 0, 0, .45);
+      --hc-hover: 0 22px 44px rgba(0, 0, 0, .55), 0 0 0 1px rgba(140, 220, 150, .4), 0 0 28px rgba(140, 220, 150, .2);
+      --hc-lock-tag: rgba(255, 255, 255, .1);
+      --hc-lock-tag-txt: rgba(210, 235, 210, .55)
+    }
+
+    /* --- 樱花 --- */
+    body.dlgStyle-sakura #hallGrid {
+      --hc-atmo: rgba(255, 170, 200, .14);
+      --hc-atmo2: rgba(255, 220, 235, .12);
+      --hc-base: linear-gradient(165deg, #fff0f4, #ffdce6 85%);
+      --hc-gold: linear-gradient(165deg, #fff0d8, #ffdcb0 85%);
+      --hc-blue: linear-gradient(165deg, #e8ecff, #d4d8ff 85%);
+      --hc-lock: linear-gradient(165deg, #f8f0f2, #ecd8de 85%);
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(255, 170, 200, .3), transparent 52%), linear-gradient(165deg, #ffe4ec, #ffccda 85%);
+      --hc-line: rgba(240, 130, 170, .45);
+      --hc-hl: rgba(255, 255, 255, .95);
+      --hc-corner: rgba(240, 130, 170, .08);
+      --hc-title: #7a3a55;
+      --hc-desc: rgba(120, 70, 95, .75);
+      --hc-title-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+      --hc-icon-line: rgba(240, 130, 170, .35);
+      --hc-icon-glow: rgba(255, 170, 200, .45);
+      --hc-btn-bg: #f08ab0;
+      --hc-btn-line: #f08ab0;
+      --hc-btn-txt: #fff;
+      --hc-btn-glow: rgba(240, 138, 176, .3);
+      --hc-hero-btn: linear-gradient(135deg, #ff9ec2, #f0689a);
+      --hc-hero-btn-txt: #fff;
+      --hc-hero-btn-glow: rgba(240, 104, 154, .45);
+      --hc-blue-btn: linear-gradient(135deg, #9aa8ff, #6a7ae0);
+      --hc-blue-btn-txt: #fff;
+      --hc-blue-btn-glow: rgba(122, 138, 240, .45);
+      --hc-shadow: 0 14px 30px rgba(180, 90, 130, .2);
+      --hc-hover: 0 22px 44px rgba(180, 90, 130, .3), 0 0 0 1px rgba(255, 158, 194, .6), 0 0 26px rgba(255, 170, 200, .4);
+      --hc-lock-tag: rgba(150, 80, 110, .1);
+      --hc-lock-tag-txt: rgba(150, 80, 110, .55)
+    }
+
+    /* --- 幽灵 --- */
+    body.dlgStyle-ghost #hallGrid {
+      --hc-atmo: rgba(180, 150, 255, .12);
+      --hc-atmo2: rgba(120, 100, 200, .1);
+      --hc-base: linear-gradient(165deg, #241f3a, #171230 85%);
+      --hc-gold: radial-gradient(ellipse at 120% -30%, rgba(200, 170, 255, .16), transparent 55%), linear-gradient(165deg, #2e2748, #1d1736 85%);
+      --hc-blue: radial-gradient(ellipse at 120% -30%, rgba(120, 100, 220, .2), transparent 55%), linear-gradient(165deg, #232044, #171436 85%);
+      --hc-lock: linear-gradient(165deg, rgba(255, 255, 255, .04), rgba(0, 0, 0, .3));
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(200, 170, 255, .2), transparent 52%), radial-gradient(ellipse at 110% 110%, rgba(120, 100, 220, .18), transparent 55%), linear-gradient(165deg, #2e2748, #1d1736 85%);
+      --hc-line: rgba(180, 150, 255, .32);
+      --hc-hl: rgba(210, 190, 255, .7);
+      --hc-corner: rgba(180, 150, 255, .1);
+      --hc-title: #e8dcff;
+      --hc-desc: rgba(225, 215, 255, .72);
+      --hc-title-shadow: 0 0 12px rgba(160, 130, 240, .5);
+      --hc-icon-line: rgba(180, 150, 255, .4);
+      --hc-icon-glow: rgba(180, 150, 255, .35);
+      --hc-btn-bg: rgba(180, 150, 255, .18);
+      --hc-btn-line: rgba(180, 150, 255, .5);
+      --hc-btn-txt: #ece4ff;
+      --hc-btn-glow: rgba(180, 150, 255, .3);
+      --hc-hero-btn: linear-gradient(135deg, #b48aff, #7a5ae0);
+      --hc-hero-btn-txt: #16082e;
+      --hc-hero-btn-glow: rgba(150, 130, 255, .5);
+      --hc-blue-btn: linear-gradient(135deg, #8ab4ff, #5a7fe0);
+      --hc-blue-btn-txt: #08122e;
+      --hc-blue-btn-glow: rgba(120, 160, 255, .5);
+      --hc-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+      --hc-hover: 0 22px 48px rgba(0, 0, 0, .6), 0 0 0 1px rgba(180, 150, 255, .5), 0 0 30px rgba(180, 150, 255, .25);
+      --hc-lock-tag: rgba(255, 255, 255, .1);
+      --hc-lock-tag-txt: rgba(215, 200, 255, .55)
+    }
+
+    /* --- 卡通手绘 --- */
+    body.dlgStyle-sketch #hallGrid {
+      --hc-atmo: rgba(255, 107, 87, .1);
+      --hc-atmo2: rgba(58, 120, 255, .1);
+      --hc-base: linear-gradient(165deg, #ffffff, #f6f1e6 85%);
+      --hc-gold: linear-gradient(165deg, #fff3c4, #ffe28a 85%);
+      --hc-blue: linear-gradient(165deg, #e0ecff, #c2d8ff 85%);
+      --hc-lock: linear-gradient(165deg, #f4f2ec, #e0dcd0 85%);
+      --hc-hero: radial-gradient(ellipse at 8% 0%, rgba(255, 107, 87, .16), transparent 52%), linear-gradient(165deg, #ffe9c4, #ffd28a 85%);
+      --hc-line: rgba(38, 35, 58, .85);
+      --hc-hl: rgba(255, 255, 255, .95);
+      --hc-corner: rgba(38, 35, 58, .07);
+      --hc-title: #26233a;
+      --hc-desc: rgba(60, 55, 80, .76);
+      --hc-title-shadow: 1.5px 1.5px 0 rgba(255, 255, 255, .9);
+      --hc-icon-line: rgba(38, 35, 58, .6);
+      --hc-icon-glow: rgba(255, 107, 87, .35);
+      --hc-btn-bg: #ff6b57;
+      --hc-btn-line: #26233a;
+      --hc-btn-txt: #fff;
+      --hc-btn-glow: rgba(255, 107, 87, .3);
+      --hc-hero-btn: linear-gradient(135deg, #ff6b57, #e3350d);
+      --hc-hero-btn-txt: #fff;
+      --hc-hero-btn-glow: rgba(227, 53, 13, .45);
+      --hc-blue-btn: linear-gradient(135deg, #3a78ff, #1d4fce);
+      --hc-blue-btn-txt: #fff;
+      --hc-blue-btn-glow: rgba(58, 120, 255, .45);
+      --hc-shadow: 0 6px 0 rgba(38, 35, 58, .85);
+      --hc-hover: 0 12px 0 rgba(38, 35, 58, .85), 0 20px 38px rgba(38, 35, 58, .28);
+      --hc-lock-tag: rgba(38, 35, 58, .09);
+      --hc-lock-tag-txt: rgba(38, 35, 58, .55)
+    }
+
+    /* 窄屏/竖屏：单列堆叠，主卡恢复纵向布局 */
+    @media screen and (max-width: 768px),
+    screen and (orientation: portrait) {
+      #hallGrid {
+        grid-template-columns: 1fr
+      }
+
+      .hallCard.hero {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: left;
+        padding: 22px 20px 18px
+      }
+
+      .hallCard.hero .hcIcon {
+        width: 76px;
+        height: 76px;
+        font-size: 40px
+      }
+    }
+
     /* ============ 启动加载遮罩 ============ */
     #bootload {
       position: fixed;
@@ -9563,7 +10412,7 @@
         <div class="logoSub">POKÉMON INFINITE FACTORY · TURN-BASED BATTLE</div>
         <div id="menuList">
           <button class="menuItem" id="mStory"><span class="ball"></span>剧情模式<small>关都之旅</small></button>
-          <button class="menuItem" id="mFactory"><span class="ball"></span>对战工厂<small>无限战斗</small></button>
+          <button class="menuItem" id="mHall"><span class="ball"></span>对战大厅<small>对战工厂</small></button>
           <button class="menuItem" id="mFree"><span class="ball"></span>自由对战<small>自选队伍</small></button>
           <button class="menuItem" id="mDex"><span class="ball"></span>宝可梦图鉴<small id="dexCount"></small></button>
           <button class="menuItem" id="mAbilityDex"><span class="ball"></span>特性图鉴<small id="abCount"></small></button>
@@ -9572,7 +10421,7 @@
           <button class="menuItem" id="mSound"><span class="ball"></span>游戏设置<small>音效/画面</small></button>
         </div>
       </div>
-      <div id="titleFoot">同人演示作品 · 图像素材来自 PokéAPI 公开素材库 · 全部音效由 Web Audio 实时合成 · 点击任意处开启声音 · <b style="color:#2a6dd4">v1.1.0</b></div>
+      <div id="titleFoot">同人演示作品 · 图像素材来自 PokéAPI 公开素材库 · 全部音效由 Web Audio 实时合成 · 点击任意处开启声音 · <b style="color:#2a6dd4">v1.1.1</b></div>
     </div>
 
     <!-- ======= DEX ======= -->
@@ -9703,13 +10552,29 @@
       </div>
     </div>
     <!-- ======= FACTORY ======= -->
+    <!-- ======= HALL（对战大厅） ======= -->
+    <div id="hall" class="screen">
+      <div class="scrHead">
+        <h2>对战大厅</h2><span class="px" style="font-size:9px;color:#9fe8ff">BATTLE HALL</span>
+        <div class="spacer"></div>
+        <span class="px" style="font-size:10px;color:var(--gold)" id="hallBP">BP 0</span>
+        <button class="btn small" data-back style="margin-left:12px">返回</button>
+      </div>
+      <div class="hallAtmo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="scrBody">
+        <div id="hallGrid"></div>
+      </div>
+    </div>
+
     <div id="factory" class="screen">
       <div class="scrHead">
-        <h2>对战工厂</h2><span class="px" style="font-size:9px;color:#9fe8ff">BATTLE FACTORY</span>
+        <h2>对战工厂</h2><span id="facModeTag" hidden></span>
         <div class="spacer"></div>
         <span class="px" style="font-size:10px;color:var(--gold)" id="facBP">BP 0</span>
-        <button class="btn small" data-back id="facBack" style="margin-left:12px">返回</button>
-        <button class="btn small red" id="facReset" style="margin-left:8px">重新游戏</button>
+        <div class="facBtns">
+          <button class="btn small" id="facBack">返回大厅</button>
+          <button class="btn small red" id="facReset" style="margin-left:0">重新游戏</button>
+        </div>
       </div>
       <div class="scrBody">
         <div id="facLobby">
@@ -10177,7 +11042,7 @@
 
     const CFG = Object.assign({ muted: false, music: false, weatherFx: true, fxShake: true, entryAnim: true, fancyFx: true, fancyAudio: true, sfxVol: 1, musVol: 1, myItem: true, myAbility: true, enemySpeedLine: false, mySpeedShow: false, showTypeP: true, showTypeE: true, aiReal: false, aiProvider: 'deepseek', aiApiKey: '', aiBaseUrl: '', aiModel: 'deepseek-v4-flash', aiDeepSeekThink: false, dlgStyle: 'classic', buiBg: 'dark', battleBg: 'depth', spriteMode: 'stat', wxchipShow: false, showOc: false }, JSON.parse(localStorage.getItem('pif_cfg') || '{}'));
     /* ★ 版本号标注 */
-    const APP_VERSION = 'v1.1.0';
+    const APP_VERSION = 'v1.1.1';
     function saveCfg() { localStorage.setItem('pif_cfg', JSON.stringify(CFG)); }
 
 const _ST = (f, s) => f * Math.pow(2, s / 12);
@@ -17359,8 +18224,43 @@ return ev;
         /* ★ 对战底部背景模式：浅色模式打 buiLight 类（跟随对话框模式由上面的 dlgStyle 类驱动） */
         br.classList.toggle('buiLight', CFG.buiBg === 'light');
       }
-      /* ★ 全局背景主题：同步到 body 与 #stage（覆盖所有页面的暗色背景：对战工厂/各类图鉴/自由对战/剧情模式） */
+
+    /* ★ 全局背景主题：同步到 body 与 #stage（覆盖所有页面的暗色背景：对战工厂/各类图鉴/自由对战/剧情模式） */
       applyBgTheme();
+    }
+    /* ★ 对战大厅：玩法卡片列表（以后新增玩法在此追加） */
+    function buildHall() {
+      const grid = $('#hallGrid'); grid.innerHTML = '';
+      /* ★ BP 共用显示（所有模式共享同一 BP） */
+      const bpEl = $('#hallBP');
+      if (bpEl) bpEl.textContent = 'BP ' + GM.fac.bp;
+      mkCard = (icon, title, tag, tagAlt, desc, onClick, locked, extraCls = '') => {
+        const c = el('div', 'hallCard' + (locked ? ' locked' : '') + (extraCls ? ' ' + extraCls : ''));
+        c.insertAdjacentHTML('beforeend', `
+          <div class="hcCorner"></div>
+          <div class="hcIcon">${icon}</div>
+          <div class="hcBody">
+            <div class="hcTitle">${title}</div>
+            <div class="hcTag ${tagAlt ? 'alt' : ''}">${tag}</div>
+            <div class="hcDesc">${desc}</div>
+            <div class="hcBtn">${locked ? '敬请期待' : '进入挑战'}</div>
+          </div>`);
+        if (!locked) c.onclick = () => { AU.ok(); onClick(); };
+        else c.title = '敬请期待';
+        grid.appendChild(c);
+      };
+      /* 主玩法大卡：对战工厂（横跨整行，左右布局） */
+      mkCard('🏭', '对战工厂', '标准对战', false, '经典的租借宝可梦无限连胜挑战：组队、交换、对战点数商店、冠军训练家，一路连胜到第 7 场登顶！', () => {
+        FAC.switchMode(false);
+        fadeTo('#factory').then(() => FAC.lobby());
+      }, false, 'hero theme-gold');
+      /* 副卡：反转对战（并排） */
+      mkCard('🔄', '对战工厂 · 反转对战', '属性反转', true, '特殊规则玩法：属性克制与抵抗完全相反（原本 2 倍克制变为 1/2），原本免疫的属性变为 2 倍伤害（如电系打地面系）。用完全不同的思路组队与预判！', () => {
+        FAC.switchMode(true);
+        fadeTo('#factory').then(() => FAC.lobby());
+      }, false, 'theme-blue');
+      /* 占位小卡：敬请期待 */
+      mkCard('🎲', '更多玩法', '开发中', false, '对战大厅将持续更新更多对战玩法，敬请期待！', null, true, 'theme-lock compact');
     }
     /* ★ 全局界面背景：dark=暗色 / light=浅色(偏白) / style=跟随对话框风格 */
     function applyBgTheme() {
@@ -17421,7 +18321,13 @@ return ev;
        7. 对战引擎
     ============================================================ */
     const STATKEYS = ['atk', 'def', 'spa', 'spd', 'spe'];
-    function effMult(mt, types) { let m = 1; for (const t of types) { const c = TCH[mt]?.[t]; if (c !== undefined) m *= c; } return m; }
+    function effMult(mt, types) {
+  let m = 1;
+  for (const t of types) { const c = TCH[mt]?.[t]; if (c !== undefined) m *= c; }
+  /* ★ 反转对战：克制与抵抗相反（2x↔1/2），原本免疫（0）变为2倍伤害 */
+  const inv = window.curBattle && !window.curBattle.over && window.curBattle.inverse;
+  return inv ? (m === 0 ? 2 : 1 / m) : m;
+}
 
     /* ★ AI特殊招式条件评分表：通用评分覆盖不到的特殊效果招式，按"何时使用+分值"配置。
        c(b, m, f)：条件函数（b=战斗对象，m=使用招式者，f=候选目标[敌方或队友]，队友招式传己方队友）；
@@ -17524,6 +18430,7 @@ return ev;
         (this.pp || []).forEach(m => m._side = 'p');
         (this.ep || []).forEach(m => m._side = 'e');
         this.doubles = o.doubles || false;   // ★ 双打模式
+        this.inverse = !!o.inverse;          // ★ 反转对战：属性克制与抵抗相反（免疫不变）
         this.pt = null; this.et = null;      // ★ 双打场上槽位（队伍索引）
         this.wideGuard = { p: false, e: false };
         this._helpingHand = false;
@@ -22916,8 +23823,42 @@ return ev;
     /* ============ 对战工厂存档（持久化） ============ */
     function serializeMon(m) { return { id: m.id, lvl: m.lvl, xp: m.xp, iv: m.iv, ev: m.ev, nature: m.nature, item: m.item, tera: m.teraType, ability: m.ability, moves: m.moves.map(x => x.k), shiny: m.shiny, battles: m.battles }; }
     function deserializeMon(d) { return new P(d.id, d.lvl, { iv: d.iv, ev: d.ev, nature: d.nature, item: d.item, tera: d.tera, ability: d.ability, moves: d.moves, shiny: d.shiny, battles: d.battles, xp: d.xp }); }
-    function saveFac() { localStorage.setItem('pif_fac', JSON.stringify({ round: GM.fac.round, win: GM.fac.win, bp: GM.fac.bp, best: GM.fac.best, revives: GM.fac.revives, bag: GM.fac.bag, mode: GM.fac.mode, nextExpert: GM.fac.nextExpert, champs: GM.fac.champs, rulesCollapsed: GM.fac.rulesCollapsed, party: GM.fac.party ? GM.fac.party.map(serializeMon) : null })); }
-    function loadFac() { try { const d = JSON.parse(localStorage.getItem('pif_fac') || 'null'); if (d) { GM.fac.round = d.round || 1; GM.fac.win = d.win || 0; GM.fac.bp = d.bp || 0; if (d.best != null) GM.fac.best = d.best; GM.fac.revives = d.revives || 0; GM.fac.bag = d.bag || {}; GM.fac.mode = d.mode || 'rent3'; GM.fac.nextExpert = d.nextExpert || null; GM.fac.champs = d.champs || []; GM.fac.rulesCollapsed = !!d.rulesCollapsed; GM.fac.party = d.party ? d.party.map(deserializeMon) : null; } } catch (e) { } }
+    /* ★ 对战工厂存档：标准/反转模式进度分开（round/win/best/revives/mode/nextExpert/champs/rulesCollapsed/party），BP与道具互通 */
+    function saveFac() {
+      const cur = FAC.inverse ? 'inv' : 'std';
+      const slots = JSON.parse(localStorage.getItem('pif_fac') || 'null') || {};
+      slots.bp = GM.fac.bp; slots.bag = GM.fac.bag;
+      slots[cur] = {
+        round: GM.fac.round, win: GM.fac.win, best: GM.fac.best, revives: GM.fac.revives,
+        mode: GM.fac.mode, nextExpert: GM.fac.nextExpert, champs: GM.fac.champs,
+        rulesCollapsed: GM.fac.rulesCollapsed,
+        party: GM.fac.party ? GM.fac.party.map(serializeMon) : null
+      };
+      localStorage.setItem('pif_fac', JSON.stringify(slots));
+    }
+    function loadFac() {
+      try {
+        const d = JSON.parse(localStorage.getItem('pif_fac') || 'null');
+        /* 共享：BP 与道具（旧存档扁平结构同样兼容） */
+        if (d) { GM.fac.bp = d.bp || 0; GM.fac.bag = d.bag || {}; }
+        /* 模式进度槽：新格式按当前模式读对应槽（槽不存在则为全新进度）；旧扁平存档整体作为标准模式 */
+        const hasSlots = d && (d.std || d.inv);
+        const slot = hasSlots ? (FAC.inverse ? d.inv : d.std) : d;
+        if (slot) {
+          GM.fac.round = slot.round || 1; GM.fac.win = slot.win || 0;
+          if (slot.best != null) GM.fac.best = slot.best;
+          GM.fac.revives = slot.revives || 0; GM.fac.mode = slot.mode || 'rent3';
+          GM.fac.nextExpert = slot.nextExpert || null; GM.fac.champs = slot.champs || [];
+          GM.fac.rulesCollapsed = !!slot.rulesCollapsed;
+          GM.fac.party = slot.party ? slot.party.map(deserializeMon) : null;
+        } else {
+          /* ★ 该模式槽不存在：全新进度（BP/道具共享保留） */
+          GM.fac.round = 1; GM.fac.win = 0; GM.fac.best = 0; GM.fac.revives = 0;
+          GM.fac.mode = 'rent3'; GM.fac.nextExpert = null; GM.fac.champs = [];
+          GM.fac.rulesCollapsed = false; GM.fac.party = null;
+        }
+      } catch (e) { }
+    }
 
     /* ============================================================
        9. 对战入口（通用）
@@ -23195,6 +24136,15 @@ return ev;
        10. 对战工厂（重点模式）
     ============================================================ */
     const FAC = {
+      /* ★ 当前玩法模式：false=标准对战，true=反转对战（从对战大厅进入时设置） */
+      inverse: false,
+      /* ★ 切换模式：先保存当前模式进度，再载入另一模式进度（BP/道具共享不动） */
+      switchMode(inverse) {
+        if (FAC.inverse === inverse) return;
+        saveFac();
+        FAC.inverse = inverse;
+        loadFac();
+      },
       /* ============ 道具商店 ============ */
       SHOP: [
         { k: 'sitrus', price: 5 }, { k: 'quickclaw', price: 5 }, { k: 'scopelens', price: 5 },
@@ -23945,6 +24895,12 @@ return ev;
       /* ============ 大厅 ============ */
       async lobby() {
         show('#factory'); AU.playMusic('factory');
+        /* ★ 玩法模式徽章：反转对战提示 */
+        const modeTag = $('#facModeTag');
+        if (modeTag) {
+          modeTag.hidden = !FAC.inverse;
+          modeTag.innerHTML = FAC.inverse ? '反转<br>对战' : '';
+        }
         this.ui();
         /* ★ 规则说明可折叠（折叠状态记忆；历史连胜/冠军图鉴不受影响） */
         const rh = $('#facRulesHead'), rb = $('#facRulesBody'), ra = $('#facRulesArrow');
@@ -24111,6 +25067,7 @@ ${GM.fac.round >= 3 && GM.fac.round % 2 === 1 && GM.fac.win === 6 ? '<br><b clas
         const r = await startBattle({
           player: GM.fac.party, enemy: et.team,
           trainer: et.head ? et.champion.name : et.master ? et.name : (expert.type ? expert.name : '工厂训练家'),
+          inverse: FAC.inverse,
           rules: { mega: true, dyna: canDyna, tera: true, switch: true, items: false, run: false, capture: false, megaMaster: !!et.master },
           ai: 1 + GM.fac.round * 0.3, aiSwitches: 1,
           doubles: isDbl,
@@ -24139,7 +25096,7 @@ ${GM.fac.round >= 3 && GM.fac.round % 2 === 1 && GM.fac.win === 6 ? '<br><b clas
           }
           [...r.battle.participants].forEach(m => { if (GM.fac.party.includes(m)) m.battles = (m.battles || 0) + 1; });
           const streak = (GM.fac.round - 1) * 7 + GM.fac.win;
-          if (streak > GM.fac.best) { GM.fac.best = streak; localStorage.setItem('pif_best', streak); }
+          if (streak > GM.fac.best) { GM.fac.best = streak; localStorage.setItem('pif_best', streak); saveFac(); }
           AU.jingle('win');
           await fadeTo('#factory');
           /* ★ 最后一把（第7场）不触发交换 */
@@ -25292,7 +26249,9 @@ ${mv.gmax || mv.maxmv ? '' : `<div style="font-weight:900;font-size:14px;margin-
     $('#abCount').textContent = Object.keys(AB).length + ' 种';
     $('#mvCount').textContent = Object.keys(MV).length + ' 个';
     $('#mStory').onclick = async () => { AU.ok(); AU.playMusic('story'); showStorySlotSelect(); };
-    $('#mFactory').onclick = async () => { AU.ok(); await fadeTo('#factory'); FAC.lobby(); };
+    $('#mHall').onclick = async () => { AU.ok(); AU.playMusic('menu'); buildHall(); await fadeTo('#hall'); };
+    /* ★ 对战工厂返回对战大厅（含反转版） */
+    $('#facBack').onclick = async () => { AU.no(); buildHall(); await fadeTo('#hall'); };
     $('#mFree').onclick = async () => { AU.ok(); AU.playMusic('menu'); buildFree(); await fadeTo('#free'); };
     $('#mDex').onclick = async () => { AU.ok(); AU.playMusic('menu'); buildDex(); await fadeTo('#dex'); };
     $('#mItemDex').onclick = async () => { AU.ok(); AU.playMusic('menu'); buildItemDex(); await fadeTo('#itemdex'); };
@@ -26215,6 +27174,17 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
       box.appendChild(head);
       /* 日志条目模板：{ v, date, items: [string] } */
       const LOGS = [
+        {
+          v: 'v1.1.1', date: '2026-08',
+          items: [
+            '🏛️ 新增对战大厅：卡片式玩法选择取代首页"对战工厂"入口；大卡片不规则设计（主玩法横贯大卡 + 主题色副卡 + 锁定占位卡），并完整适配界面背景的暗色/浅色/11 种对话框风格主题',
+            '🔄 新增玩法：对战工厂 · 反转对战（属性克制与抵抗相反，原本免疫的属性变为 2 倍伤害）',
+            '📂 标准/反转工厂存档分离：进度、连胜、冠军图鉴、队伍各自记录；BP 与道具互通共享',
+            '🎨 原创宝可梦系统完善：深渊烈火的烈火状态改为目标使用攻击类技能时损失 1/6 HP',
+            '⚙️ 工厂界面优化：反转模式徽章、右上角按钮布局（四字一行/两字折行）、返回大厅、BP 显示于大厅',
+            '🔧 修复：幽灵/恶等双属性反转计算、毛玻璃主题文字可读性、大厅竖屏滚动、标签宽度等',
+          ],
+        },
         {
           v: 'v1.1.0', date: '2026-08',
           items: [
