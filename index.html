@@ -1598,15 +1598,15 @@
     }
 
     .entryBall.arcP {
-      animation: ballArcP .65s cubic-bezier(.3, .5, .5, 1) forwards
+      animation: ballArcP .32s cubic-bezier(.3, .5, .5, 1) forwards
     }
 
     .entryBall.arcE {
-      animation: ballArcE .65s cubic-bezier(.3, .5, .5, 1) forwards
+      animation: ballArcE .32s cubic-bezier(.3, .5, .5, 1) forwards
     }
 
     .entryBall.bounce {
-      animation: ballBounce .4s ease-in forwards
+      animation: ballBounce .2s ease-in forwards
     }
 
     @keyframes ballArcP {
@@ -1698,7 +1698,7 @@
 
     .psprite.entry {
       transform-origin: 50% 85%;
-      animation: matIn .6s cubic-bezier(.2, 1.5, .4, 1) forwards !important
+      animation: matIn .38s cubic-bezier(.2, 1.5, .4, 1) forwards !important
     }
 
     @keyframes matIn {
@@ -9527,13 +9527,15 @@
     }
 
     /* ============ 对战大厅 ============ */
+    /* ★ 必须保留 .screen 的 absolute inset:0 定位（覆盖 relative 会导致 #hall 被内容撑高、滚动失效） */
     #hall {
-      position: relative
+      position: absolute
     }
 
     #hall .scrBody {
       position: relative;
       overflow-y: auto;
+      min-height: 0;
       z-index: 1
     }
 
@@ -16711,10 +16713,10 @@ return ev;
         else { ball.style.right = (lr.width - cx - 18) + 'px'; ball.style.top = (cy - 18) + 'px'; }
         layer.appendChild(ball);
         if (!silent) AU.ball();
-        await sleep(300);
+        await sleep(320);          // ★ 弧线动画 .32s 完整播放（球飞抵落点）
         ball.classList.add('bounce');
         AU.shake();
-        await sleep(210);
+        await sleep(200);          // ★ 弹跳动画 .2s 完整播放（两下弹跳后再炸开）
         /* 开球白光 */
         const burst = el('div', 'ballBurst');
         if (side === 'p') { burst.style.left = (cx - 24) + 'px'; burst.style.bottom = (lr.height - cy - 24) + 'px'; }
@@ -16853,6 +16855,7 @@ return ev;
         if (CFG.fxShake) {
           /* 柔化闪屏 */
           const fl = $('#koFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+          setTimeout(() => fl.classList.remove('on'), 520);
           /* 场景震动 */
           const sc = $('#bscene'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake');
           setTimeout(() => sc.classList.remove('shake'), 500);
@@ -22650,6 +22653,21 @@ return ev;
             await say(`${old.logName} 的极巨化在交换中解除了！`);
             BUI.refresh(this);
           }
+          /* ★ 交换下场动画：精灵球收回效果（缩小+淡出），随后再播放新宝可梦出场动画 */
+          if (CFG.entryAnim) {
+            const ospr = BUI.sprEl(side, this.doubles && slot != null ? slot : this.fieldSlotOf(old));
+            if (ospr && ospr.style) {
+              ospr.style.transition = 'transform .24s ease, opacity .24s ease';
+              void ospr.offsetWidth;   // ★ 强制 reflow，确保过渡真正生效（否则会瞬间跳变）
+              ospr.style.transform = 'scale(.15)';
+              ospr.style.opacity = 0;
+              await sleep(240);
+              /* ★ 清理内联样式：避免遗留 transform/opacity 干扰新宝可梦的出场动画与常驻呼吸动画 */
+              ospr.style.transition = '';
+              ospr.style.transform = '';
+              ospr.style.opacity = '';
+            }
+          }
         }
         /* ★ 德尔塔气流/终结之地/始源之海随携带者离场而消散（双打：另一槽位仍有持有者则不消散） */
         if ((old.has('deltastream') && this.wx === 'delta') || (old.has('desolateland') && this.wx === 'desolate') || (old.has('primordialsea') && this.wx === 'primordial')) {
@@ -27076,6 +27094,9 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
           () => CFG.enemySpeedLine, v => { CFG.enemySpeedLine = v; }),
         settingsRow('我方速度显示', '在我方信息卡上显示当前实际速度（含性格/能力等级/道具/天气/顺风等修正）',
           () => CFG.mySpeedShow, v => { CFG.mySpeedShow = v; }),
+      ]));
+      /* ---- ⭐ 原创宝可梦 ---- */
+      box.appendChild(settingsGroup('⭐ 原创宝可梦', [
         settingsRow('原创宝可梦显示', '在图鉴/自由对战中显示原创宝可梦（对战工厂对手也会携带原创宝可梦）。原创宝可梦无图片，以占位显示',
           () => CFG.showOc, v => { CFG.showOc = v; }),
       ]));
