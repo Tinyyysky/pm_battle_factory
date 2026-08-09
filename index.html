@@ -19600,7 +19600,7 @@ return ev;
               cards.push(c);
               if (!m) { c.classList.add('disabled'); c.innerHTML = '<div style="color:#999;font-weight:900">— 无 —</div>'; row.appendChild(c); return; }
               c.appendChild(miniSprite(m.vol.illusion || m.id));
-              const hpTxt = m.alive() ? `${Math.round(m.hpPct() * 100)}% HP` : '濒死';
+              const hpTxt = m.alive() ? `${Math.max(1, Math.round(m.hpPct() * 100))}% HP` : '濒死';
               const eff = effOf(m);
               const effHtml = eff == null ? '' : eff === 0
                 ? '<div class="effTag eff0">没有效果</div>'
@@ -23061,6 +23061,8 @@ return ev;
             FX.dotFx(this.sideOf(m), 'binding', m._slot || 0);
             BUI.dmgPop(this.sideOf(m), `-${bd}`, '#9fe8f5', m._slot || 0);
             await say(`${m.logName} 被束缚伤害了！`);
+            /* ★ 束缚致死：立即判死（死亡动画/立绘消失/战斗结束判定），不再等回合末 */
+            if (m.hp <= 0 && !m.fainted) { await this.handleKO(this.foeSide(side), this.foeOf(m), m); if (this.over) return; continue; }
           }
           /* ★ 超极巨幻影幽魂的封锁在换下时解除（不做回合衰减） */
         }
