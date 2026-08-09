@@ -9572,7 +9572,7 @@
           <button class="menuItem" id="mSound"><span class="ball"></span>游戏设置<small>音效/画面</small></button>
         </div>
       </div>
-      <div id="titleFoot">同人演示作品 · 图像素材来自 PokéAPI 公开素材库 · 全部音效由 Web Audio 实时合成 · 点击任意处开启声音</div>
+      <div id="titleFoot">同人演示作品 · 图像素材来自 PokéAPI 公开素材库 · 全部音效由 Web Audio 实时合成 · 点击任意处开启声音 · <b style="color:#2a6dd4">v1.1.0</b></div>
     </div>
 
     <!-- ======= DEX ======= -->
@@ -10175,7 +10175,9 @@
     };
     const N = { C2: 65, D2: 73, E2: 82, F2: 87, G2: 98, A2: 110, B2: 123, C3: 131, D3: 147, E3: 165, F3: 175, G3: 196, A3: 220, B3: 247, C4: 262, D4: 294, E4: 330, F4: 349, G4: 392, A4: 440, B4: 494, C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, B5: 988, C6: 1046 };
 
-    const CFG = Object.assign({ muted: false, music: false, weatherFx: true, fxShake: true, entryAnim: true, fancyFx: true, fancyAudio: true, sfxVol: 1, musVol: 1, myItem: true, myAbility: true, enemySpeedLine: false, mySpeedShow: false, showTypeP: true, showTypeE: true, aiReal: false, aiProvider: 'deepseek', aiApiKey: '', aiBaseUrl: '', aiModel: 'deepseek-v4-flash', aiDeepSeekThink: false, dlgStyle: 'classic', buiBg: 'dark', battleBg: 'depth', spriteMode: 'stat', wxchipShow: false }, JSON.parse(localStorage.getItem('pif_cfg') || '{}'));
+    const CFG = Object.assign({ muted: false, music: false, weatherFx: true, fxShake: true, entryAnim: true, fancyFx: true, fancyAudio: true, sfxVol: 1, musVol: 1, myItem: true, myAbility: true, enemySpeedLine: false, mySpeedShow: false, showTypeP: true, showTypeE: true, aiReal: false, aiProvider: 'deepseek', aiApiKey: '', aiBaseUrl: '', aiModel: 'deepseek-v4-flash', aiDeepSeekThink: false, dlgStyle: 'classic', buiBg: 'dark', battleBg: 'depth', spriteMode: 'stat', wxchipShow: false, showOc: false }, JSON.parse(localStorage.getItem('pif_cfg') || '{}'));
+    /* ★ 版本号标注 */
+    const APP_VERSION = 'v1.1.0';
     function saveCfg() { localStorage.setItem('pif_cfg', JSON.stringify(CFG)); }
 
 const _ST = (f, s) => f * Math.pow(2, s / 12);
@@ -11054,6 +11056,7 @@ const MUSIC = {
       clangoroussoulblaze: 'enemy-all', maxmv: 'any', matchagotcha: 'enemy-all',
       /* ★ 千箭齐发：攻击敌方全体（可命中飞行/浮游） */
       thousandarrows: 'enemy-all',
+      abyssalflame: 'enemy-all',
       /* 场地陷阱/场地状态：作用于对方场地 */
       stealthrock: 'enemy-all', spikes: 'enemy-all', toxicspikes: 'enemy-all', stickyweb: 'enemy-all', defog: 'enemy-all',
       /* 除自己外的全场 */
@@ -11355,6 +11358,8 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
     A('asone','人马一体','兼具紧张感和苍白嘶鸣/漆黑嘶鸣的效果');
     A('costar3','同台共演3','出场时复制同伴能力变化（单打无效果）');
     A('powerofalchemy','化学之力','继承被击倒同伴的特性（单打中无实际效果）');
+    A('rekindle','复燃火焰','受到攻击后，下回合火属性技能威力×2');
+    A('abysseye','深渊之眼','对存在能力上升的目标必定击中要害');
     A('berserk','怒火冲天','HP降至一半以下时特攻提升1级');
     /* ---- 第六批新增招式 ---- */
     M('fakeout','击掌奇袭','normal','P',40,100,10,{pri:3,ct:1,sec:{flinch:1,ch:100},fakeout:1});
@@ -11502,6 +11507,8 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
     M('bloodmoon','血月','normal','S',140,100,5,{noRepeat:1});
     M('lightofruin','破灭之光','fairy','S',140,90,5,{recoil:2});
     M('matchagotcha','刷刷茶炮','grass','S',80,90,15,{drain:50,sec:{st:'burn',ch:20}});
+    /* ★ 原创宝可梦专属招式 */
+    M('abyssalflame','深渊烈火','dark','S',40,100,5,{abyssalFlame:1});
     M('syrupbomb','糖浆炸弹','grass','S',60,85,10,{syrupbomb:1});
     M('ivy cudgel','棘藤棒','grass','P',100,100,10,{ct:1});
     M('electroshot','电光束','electric','S',130,100,10,{charge:1});
@@ -12702,6 +12709,8 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
     S(978,'米立龙','dragon/water','68/50/60/120/95/82','commander/stormdrain',['dragonpulse','hydropump','icebeam','calmmind','recover']);
     S(10427,'米立龙(下垂)','dragon/water','68/50/60/120/95/82','commander/stormdrain',['dragonpulse','hydropump','icebeam','calmmind','recover']);
     S(10428,'米立龙(平挺)','dragon/water','68/50/60/120/95/82','commander/stormdrain',['dragonpulse','hydropump','icebeam','calmmind','recover']);
+    /* ==================== 原创宝可梦（oc 标记；默认在图鉴/自由对战隐藏，设置开关后显示，工厂对手可携带） ==================== */
+    S(90001, '熔晶巨人', 'fire/dark', '110/60/105/125/68/47', 'rekindle/abysseye/solarpower', ['abyssalflame', 'flamethrower', 'overheat', 'heatwave', 'darkpulse', 'shadowball', 'solarbeam', 'ancientpower', 'willowisp', 'nastyplot', 'helpinghand', 'yawn', 'partingshot'], { oc: 1 });
     S(981,'奇麒麟','normal/psychic','120/90/70/110/70/60','armortail/cudchew',['psychic','hypervoice','shadowball','thunderbolt','calmmind','agility','twinbeam','trickroom','helpinghand','expandingforce']);
     S(982,'土龙节节','normal','125/100/80/85/75/55','serenegrace/runaway/rattled',['hyperdrill','bodyslam','earthquake','rockslide','thunderwave','roost','stealthrock']);
     S(985,'吼叫尾','fairy/psychic','115/65/99/65/115/111','protosynthesis/protosynthesis',['moonblast','psychic','thunderbolt','calmmind','dazzlinggleam','perishsong','expandingforce'],{leg:1});
@@ -12910,6 +12919,7 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
 */
 
 const W = {
+  90001: 800,
   1: 6.9,
   2: 13,
   3: 100,
@@ -15283,6 +15293,17 @@ return ev;
     const SPRITE_REGS = new Set();
     /* ★ 精灵图加载：逐源尝试 + 7秒超时换源，避免单源故障导致图片空白 */
     function setSprite(img, id, back, noRegional) {
+      /* ★ 原创宝可梦：无图片素材，显示占位（深色剪影圆块） */
+      if (id >= 90000) {
+        img.onload = img.onerror = null;
+        img._urls = [];
+        img.removeAttribute && img.removeAttribute('src');
+        img.style.background = 'radial-gradient(circle at 50% 38%, #4a4568, #26223a 70%)';
+        img.style.borderRadius = '12px';
+        img.style.boxShadow = 'inset 0 0 0 2px rgba(255,255,255,.14)';
+        img.style.display = 'block';
+        return;
+      }
       img._setArgs = [id, back, noRegional];
       SPRITE_REGS.add(img);
       img._urls = spriteURLs(id, back, noRegional);
@@ -17724,6 +17745,10 @@ return ev;
       /* ★ 出场前的状态重置（换人/开局的统一处理） */
       _prepSendOut(m, side) {
         const keepSwitched = m.vol?.wasSwitchedOut || false;
+        /* ★ 深渊烈火（原创）：使用者下场时解除其施加的烈火状态 */
+        for (const t of [...this.fieldMons('p'), ...this.fieldMons('e')]) {
+          if (t && t.vol.abyssalFire === m) t.vol.abyssalFire = null;
+        }
         m.vol = {}; m.vol.turnsActive = 0; if (m.id === 778 && !m.disguiseUsed) m.vol.disguise = true; if (m.id === 875 && !m.iceHeadUsed) m.vol.iceHead = true; m.vol.switchedInThisTurn = true; m.vol.wasSwitchedOut = keepSwitched; m.stages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }; m.fainted = false;
         m._stgSig = null;   // 换人时重置能力变化动画记录，避免误触发
         if (m._transformed) { m.id = m._originalId; m.sp = m._originalSp; m.name = m._originalName; m.types = m._originalTypes; m.baseTypes = m._originalBaseTypes; m.ability = m._originalAbility; m.baseAbility = m._originalBaseAbility; m.moves = m._originalMoves; m.mega = null; m._transformed = false; m.recalc(); if (m.hp > m.maxhp) m.hp = m.maxhp; }
@@ -19270,6 +19295,14 @@ return ev;
           return;
         }
         // ---- 攻击招式 ----
+        /* ★ 深渊烈火（原创）：烈火状态的目标使用攻击类技能时损失1/6最大HP（使用者仍在场上时有效；变化招式不触发） */
+        if (mon.vol.abyssalFire && mon.vol.abyssalFire.alive() && this.fieldMons(this.sideOf(mon.vol.abyssalFire)).includes(mon.vol.abyssalFire)) {
+          const bd = Math.max(1, Math.floor(mon.baseMax / 6));
+          mon.hp = Math.max(0, mon.hp - bd);
+          await say(`${mon.logName} 被深渊烈火灼烧，损失了${bd}点HP！`);
+          BUI.dmgPop(side, `-${bd}`, '#8a3f3f');
+          if (mon.hp <= 0) { mon.hp = 0; mon.fainted = true; BUI.refresh(this); }
+        }
         const spread = targets.length > 1;
         /* ★ 双打群体招式AOE衰减：命中2个以上目标时每个目标×0.75（含只打1个敌人但波及队友的地震/冲浪/放电等） */
         if (spread) useMv = { ...useMv, spread: true };
@@ -19900,6 +19933,17 @@ return ev;
         foe.hp = Math.max(0, foe.hp - dmg);
         if (dmg > 0) foe.lastDmgTaken = dmg;
         foe.vol.rage = (foe.vol.rage || 0) + 1;
+        /* ★ 复燃火焰（原创）：受到攻击后，下回合火属性技能威力×2 */
+        if (dmg > 0 && foe.has('rekindle') && !foe.vol.rekindle) {
+          foe.vol.rekindle = true;
+          this.abBanner(foe);
+          await say(`${foe.logName} 的复燃火焰发动了！下回合火属性技能威力翻倍！`);
+        }
+        /* ★ 深渊烈火（原创）：命中后使目标陷入烈火状态（记录使用者；使用者下场后解除） */
+        if (mv.abyssalFlame && foe.hp > 0 && (!subBlocked || foe.vol.substitute <= 0)) {
+          foe.vol.abyssalFire = mon;
+          await say(`${foe.logName} 被深渊烈火困住了！使用变化类技能会损失HP！`);
+        }
         /* ★ 碎裂铠甲：受到物理攻击时防御-1、速度+2 */
         if (dmg > 0 && mv.c === 'P' && foe.has('weakarmor')  && !mon.has('moldbreaker') && !mv.ignAb) {
           this.abBanner(foe);
@@ -20365,6 +20409,11 @@ return ev;
         if (mv.hardpress) { mv = { ...mv, p: Math.max(1, Math.floor(100 * foe.hp / foe.maxhp)) }; }
         /* ★ 广域战力：精神场地上威力提升至120（120再享受精神场地加成），且攻击敌方全体 */
         if (mv.expanding && this.terrain === 'psychic' && this.grounded(mon)) mv = { ...mv, p: 120 };
+        /* ★ 复燃火焰（原创）：受击后下回合火属性技能威力×2（使用后消耗） */
+        if (mon.has('rekindle') && mon.vol.rekindle && mv.t === 'fire') {
+          mv = { ...mv, p: Math.floor(mv.p * 2) };
+          mon.vol.rekindle = false;
+        }
         /* ★ 泄愤：本回合自身能力被降低过时威力翻倍 */
         if (mv.lashout && mon.vol.loweredThisTurn) { mv = { ...mv, p: mv.p * 2 }; }
         /* ★ 踢到/打草结：威力随对手体重变化（轻金属减半、重金属翻倍） */
@@ -20383,7 +20432,9 @@ return ev;
         let cs = (mv.crit ? 1 : 0) + (mv.alwaysCrit ? 2 : 0) + (mon.has('superluck') ? 1 : 0) + (mon.item === 'scopelens' ? 1 : 0) + (mon.vol.gmaxCrit ? 2 : 0) + (mon.vol.cheerCrit ? 1 : 0) + (!mon.has('klutz') && mon.item === 'leek' && (mon.id === 83 || mon.id === 865) ? 1 : 0);
         /* ★ 磨砺：下回合必定会心一击 */
         if (mon.vol.laserFocus) { mon.vol.laserFocus = false; cs = 4; }
-        const crit = mv.alwaysCrit || (mon.has('merciless') && (foe.status === 'psn' || foe.status === 'tox')) || (!foe.has('shellarmor') && !foe.has('battlearmor') && Math.random() < [1 / 24, 1 / 8, 1 / 2, 1][Math.min(cs, 3)]);
+        /* ★ 深渊之眼（原创）：目标存在能力上升时必定击中要害 */
+        const abyssCrit = mon.has('abysseye') && STATKEYS.some(k => (foe.stages[k] || 0) > 0);
+        const crit = mv.alwaysCrit || abyssCrit || (mon.has('merciless') && (foe.status === 'psn' || foe.status === 'tox')) || (!foe.has('shellarmor') && !foe.has('battlearmor') && Math.random() < [1 / 24, 1 / 8, 1 / 2, 1][Math.min(cs, 3)]);
         let A = mon.effStat(atkK, this), D = foe.effStat(defK, this);
         if (foe.has('unaware') && !crit) { A = mon.st[atkK]; }
         if (mon.has('unaware')) { D = foe.st[defK]; }
@@ -23376,6 +23427,8 @@ return ev;
       drawOne(round, used = null) {
         const t = this.rollTier(round);
         let pool = SP.filter(s => this.tier(s) === t);
+        /* ★ 原创宝可梦：设置开关关闭时不出现在工厂对手与候选池中 */
+        if (!CFG.showOc) pool = pool.filter(s => !s.oc);
         if (used && used.size) {
           const fresh = pool.filter(s => !used.has(s.id));
           if (fresh.length) pool = fresh;
@@ -24457,7 +24510,7 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
       <div style="margin-top:6px;font-size:11px;color:#e3350d;font-weight:900">专属道具：${stone}（携带后出场时原始回归）</div>`);
     }
     function buildDex() {
-      $('#dexTotal').textContent = '收录 ' + SP.length + ' 种 · 覆盖第1~9世代';
+      $('#dexTotal').textContent = '收录 ' + SP.filter(s => !s.oc || CFG.showOc).length + ' 种 · 覆盖第1~9世代';
       const genSel = $('#dexGen'), tySel = $('#dexType');
       for (let g = 1; g <= 9; g++)genSel.add(new Option('第' + g + '世代', g));
       TYP.forEach(t => tySel.add(new Option(TNAME[t], t)));
@@ -24468,7 +24521,7 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
         const hideIds = [];
         for (const k in MULTI_FORMS) hideIds.push(...MULTI_FORMS[k]);
         for (const k in REGIONAL_FORMS) hideIds.push(...REGIONAL_FORMS[k]);
-        SP.filter(sp => hideIds.indexOf(sp.id) === -1 && (!g || genOf(sp.id) === g) && (!ty || sp.t.includes(ty)) && (!q || sp.n.includes(q) || String(sp.id) === q))
+        SP.filter(sp => hideIds.indexOf(sp.id) === -1 && (!sp.oc || CFG.showOc) && (!g || genOf(sp.id) === g) && (!ty || sp.t.includes(ty)) && (!q || sp.n.includes(q) || String(sp.id) === q))
           .sort((a, b) => $('#dexSort').value === 'desc' ? b.id - a.id : a.id - b.id)
           .forEach(sp => {
             const c = el('div', 'dexCell');
@@ -24755,7 +24808,7 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
         const hideIds2 = [];
         for (const k in MULTI_FORMS) hideIds2.push(...MULTI_FORMS[k]);
         for (const k in REGIONAL_FORMS) hideIds2.push(...REGIONAL_FORMS[k]);
-        SP.filter(sp => hideIds2.indexOf(sp.id) === -1 && (!g || genOf(sp.id) === g) && (!ty || sp.t.includes(ty)) && (!q || sp.n.includes(q) || String(sp.id) === q))
+        SP.filter(sp => hideIds2.indexOf(sp.id) === -1 && (!sp.oc || CFG.showOc) && (!g || genOf(sp.id) === g) && (!ty || sp.t.includes(ty)) && (!q || sp.n.includes(q) || String(sp.id) === q))
           .sort((a, b) => $('#freeSort').value === 'desc' ? b.id - a.id : a.id - b.id)
           .forEach(sp => {
             const renderPick = (fsp, fid) => {
@@ -25616,6 +25669,7 @@ ${mv.gmax || mv.maxmv ? '' : `<div style="font-weight:900;font-size:14px;margin-
       if (d.burningjeal) p.push('对本回合提升过能力的对手必定灼伤');
       if (d.lashout) p.push('本回合自身能力被降低过时威力翻倍');
       if (d.thousandarrows) p.push('可击中飞行系和浮游特性的宝可梦');
+      if (d.abyssalFlame) p.push('使目标陷入烈火状态：目标使用攻击类技能时损失1/6最大HP，直到使用者下场');
       if (d.lastrespects) p.push('同行宝可梦每濒死1只威力+50');
       if (d.ruination || d.naturesmad || d.superfang) p.push('伤害固定为对手当前HP的一半');
       if (d.clangorous) p.push('消耗1/3最大HP，除HP外所有能力提升1级（魂舞烈音爆）');
@@ -26063,6 +26117,8 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
           () => CFG.enemySpeedLine, v => { CFG.enemySpeedLine = v; }),
         settingsRow('我方速度显示', '在我方信息卡上显示当前实际速度（含性格/能力等级/道具/天气/顺风等修正）',
           () => CFG.mySpeedShow, v => { CFG.mySpeedShow = v; }),
+        settingsRow('原创宝可梦显示', '在图鉴/自由对战中显示原创宝可梦（对战工厂对手也会携带原创宝可梦）。原创宝可梦无图片，以占位显示',
+          () => CFG.showOc, v => { CFG.showOc = v; }),
       ]));
       /* ---- 🤖 真实AI对战（API） ---- */
       box.appendChild(settingsGroup('🤖 真实AI对战（API）', [
@@ -26081,9 +26137,13 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
           () => CFG.aiBaseUrl, v => { CFG.aiBaseUrl = v; }, 'https://api.deepseek.com'),
       ]));
       box.insertAdjacentHTML('beforeend', '<div style="font-size:11px;color:#888;padding:10px 4px 2px">设置自动保存。关闭天气/场地特效后，场景顶部的天气/场地文字指示仍会保留，仅移除画面氛围层。</div>');
-      const about = el('button', 'btn blue', '📖 关于作者'); about.style.cssText = 'width:100%;margin-top:12px';
+      const aboutRow = el('div', ''); aboutRow.style.cssText = 'display:flex;gap:10px;margin-top:12px';
+      const about = el('button', 'btn blue', '📖 关于作者'); about.style.flex = '1';
       about.onclick = () => { AU.ok(); close(); openAbout(); };
-      box.appendChild(about);
+      const changelogBtn = el('button', 'btn', '📝 更新日志'); changelogBtn.style.flex = '1';
+      changelogBtn.onclick = () => { AU.ok(); close(); openChangelog(); };
+      aboutRow.appendChild(about); aboutRow.appendChild(changelogBtn);
+      box.appendChild(aboutRow);
 
 
       offEsc = onEsc(() => { AU.no(); close(); });
@@ -26104,12 +26164,12 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
       let offEsc = null;
       const close = () => { if (offEsc) { offEsc(); offEsc = null; } ov.classList.add('hidden'); };
       offEsc = onEsc(() => { AU.no(); close(); });
-
       box.insertAdjacentHTML('beforeend', `
 <div style="padding:10px 0 6px">
   <div style="font-size:48px;margin-bottom:8px">🎮</div>
   <h3 class="disp" style="font-size:26px;letter-spacing:3px">宝可梦·无限工厂</h3>
   <div class="px" style="font-size:8px;color:#999;margin-top:4px">POKÉMON INFINITE FACTORY</div>
+  <div style="display:inline-block;margin-top:8px;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,#e3350d,#f2b705);padding:3px 14px;border-radius:20px">${APP_VERSION}</div>
 </div>
 <div style="border-top:2px dashed #d8cfb4;margin:14px 0;padding-top:14px;text-align:left">
   <div style="font-weight:900;font-size:15px;margin-bottom:6px">✍ 作者</div>
@@ -26137,6 +26197,71 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
 `);
 
       const back = el('button', 'btn small', '返回设置'); back.style.marginTop = '12px';
+      back.onclick = () => { AU.no(); close(); openSettings(); };
+      box.appendChild(back);
+    }
+    /* ★ 更新日志：每条日志可折叠展开 */
+    function openChangelog() {
+      const ov = $('#partyOv'); ov.classList.remove('hidden'); ov.innerHTML = '';
+      const box = el('div', 'ovBox panel'); box.style.cssText = 'max-width:560px'; ov.appendChild(box);
+      let offEsc = null;
+      const close = () => { if (offEsc) { offEsc(); offEsc = null; } ov.classList.add('hidden'); };
+      offEsc = onEsc(() => { AU.no(); close(); });
+      const head = el('div', ''); head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:10px';
+      head.appendChild(el('h3', 'disp', `📝 更新日志 · ${APP_VERSION}`));
+      const xBtn = el('button', 'btn small', '✕'); xBtn.style.cssText = 'width:36px;height:36px;padding:0;font-size:16px;line-height:1;border-radius:9px';
+      xBtn.onclick = () => { AU.no(); close(); };
+      head.appendChild(xBtn);
+      box.appendChild(head);
+      /* 日志条目模板：{ v, date, items: [string] } */
+      const LOGS = [
+        {
+          v: 'v1.1.0', date: '2026-08',
+          items: [
+            '🎨 新增原创宝可梦系统：原创宝可梦在图鉴/自由对战中默认隐藏，设置开关开启后显示；对战工厂对手将携带原创宝可梦（首只：熔晶巨人）',
+            '🏷️ 战斗记录新增敌我标记：敌方宝可梦名字带「敌方的」前缀（单打敌方出场消息除外），双方同名宝可梦也能分清',
+            '⏳ 新增启动加载动画：HTML 解析期间展示精灵球加载动画，首页按钮可交互后丝滑淡出',
+            '✨ 战斗特效新增三档设置：华丽 / 精简（粒子减半，表现保留）/ 关闭',
+            '📊 宝可梦图鉴与自由对战：新增编号正序/倒序排序；详情面板横屏下独立滚动',
+            '🔥 逆鳞/花瓣舞/大愤慨：打空（未命中/免疫/守住）时锁招立即结束并陷入混乱；逆鳞命中位置随机化',
+            '🍵 刷刷茶炮：命中解除目标冰冻，自身冰冻时使用也能解冻',
+            '⚖️ 收录全部 1118 只宝可梦体重，图鉴与详情可查看',
+            '🔧 修复：击掌奇袭/迎头一击首回合判定、广域战力场地机制、搏命技能、厄诡椪面具不可被拍落/替换、复制类特性立即发动等',
+          ],
+        },
+        {
+          v: 'v1.0.0', date: '2026-07',
+          items: [
+            '🎮 核心玩法：对战工厂无限连胜挑战（租借队伍/六选三/双打六选四）',
+            '📖 完整图鉴：宝可梦/招式/特性/道具四类图鉴',
+            '🤖 真实 AI 对战：可接入 DeepSeek / OpenAI 兼容接口实时决策',
+            '⚡ 自由对战：自选队伍、单打/双打、冠军训练家挑战',
+            '🎵 Web Audio 实时合成全部音效与 BGM',
+          ],
+        },
+      ];
+      const mkLog = (log, open = false) => {
+        const wrap = el('div', ''); wrap.style.cssText = 'border:2px solid rgba(120,100,60,.3);border-radius:12px;margin-bottom:10px;background:linear-gradient(180deg,#fdf8ec,#f6efdc);overflow:hidden';
+        const head2 = el('button', ''); head2.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:none;border:none;cursor:pointer;font-family:inherit;text-align:left';
+        const icon = el('span', '', open ? '▾' : '▸'); icon.style.cssText = 'font-size:12px;color:#8a7b5a';
+        const vTag = el('span', ''); vTag.style.cssText = 'font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,#e3350d,#f2b705);padding:2px 10px;border-radius:20px;flex:none';
+        vTag.textContent = log.v;
+        const dateTxt = el('span', ''); dateTxt.style.cssText = 'font-size:11px;color:#8a7b5a';
+        dateTxt.textContent = log.date;
+        head2.appendChild(icon); head2.appendChild(vTag); head2.appendChild(dateTxt);
+        const body = el('div', ''); body.style.cssText = 'display:' + (open ? 'block' : 'none') + ';padding:4px 14px 12px;border-top:1px dashed rgba(120,100,60,.35)';
+        log.items.forEach(it => {
+          const line = el('div', ''); line.style.cssText = 'font-size:12px;color:#5a5440;line-height:1.8;padding:5px 0;border-bottom:1px dashed rgba(120,100,60,.12)';
+          line.textContent = '· ' + it;
+          body.appendChild(line);
+        });
+        head2.onclick = () => { AU.cursor(); const show = body.style.display !== 'block'; body.style.display = show ? 'block' : 'none'; icon.textContent = show ? '▾' : '▸'; };
+        wrap.appendChild(head2); wrap.appendChild(body);
+        return wrap;
+      };
+      /* 最新一条默认展开 */
+      LOGS.forEach((log, i) => box.appendChild(mkLog(log, i === 0)));
+      const back = el('button', 'btn small', '返回设置'); back.style.marginTop = '10px';
       back.onclick = () => { AU.no(); close(); openSettings(); };
       box.appendChild(back);
     }
