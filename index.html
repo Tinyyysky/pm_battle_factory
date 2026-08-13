@@ -406,7 +406,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
     /* ★ 输入防抖：高频事件(搜索框 input)延迟触发，避免每次按键全量重渲染 */
     function debounce(fn, ms = 180) { let t = null; return (...a) => { if (t) clearTimeout(t); t = setTimeout(() => { t = null; fn(...a); }, ms); }; }
     const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-    const pick = a => a[rnd(0, a.length - 1)];
+    const pick = a => (a && a.length) ? a[rnd(0, a.length - 1)] : undefined;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i);[a[i], a[j]] = [a[j], a[i]]; } return a; };
     function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -430,7 +430,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
       document.getElementById('stage').appendChild(ov);
     }
     function toast(t) { const e = $('#toast'); setDlgStyleClass(e, CFG.dlgStyle || 'classic', 'toastStyle'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1800); }
-    function waitKey() { return new Promise(r => { const h = e => { if (['Enter', ' ', 'z', 'Z'].includes(e.key)) { window.removeEventListener('keydown', h); r(); } }; window.addEventListener('keydown', h); }); }
+    function waitKey() { return new Promise(r => { const h = e => { if (['Enter', ' ', 'z', 'Z'].includes(e.key)) { e.preventDefault(); window.removeEventListener('keydown', h); r(); } }; window.addEventListener('keydown', h); }); }
     function waitClick(elm) { return new Promise(r => { const h = () => { elm.removeEventListener('click', h); r(); }; elm.addEventListener('click', h); }); }
     function advance() { // click OR key
       return new Promise(r => {
@@ -498,7 +498,7 @@ const AU = {
         if (this.mus) this.mus.gain.value = (CFG.musVol ?? 1) * .429;
       },
       t() { return this.ctx.currentTime; },
-      env(g, t0, a, d, v) { g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + d); },
+      env(g, t0, a, d, v) { if (v <= 0) return; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + d); },
       tone(f, dur, type = 'square', v = .18, when = 0, slide = 0, dest) {
         if (this.muted || !this.ctx) return;
         const t0 = this.t() + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
@@ -729,7 +729,8 @@ const AU = {
     const CFG = Object.assign({ muted: false, music: false, weatherFx: true, fxShake: true, entryAnim: true, fancyFx: true, fancyAudio: true, sfxVol: 1, musVol: 1, myItem: true, myAbility: true, enemySpeedLine: false, mySpeedShow: false, showTypeP: true, showTypeE: true, aiReal: false, aiProvider: 'deepseek', aiApiKey: '', aiBaseUrl: '', aiModel: 'deepseek-v4-flash', aiDeepSeekThink: false, dlgStyle: 'classic', buiBg: 'dark', battleBg: 'depth', spriteMode: 'stat', wxchipShow: false, showOc: false }, _savedCfg);
     /* ★ 版本号标注 */
     const APP_VERSION = 'v1.2.0';
-    function saveCfg() { localStorage.setItem('pif_cfg', JSON.stringify(CFG)); }
+    /* ★ 写入设置容错：隐私模式/配额满时不抛错打断流程 */
+    function saveCfg() { try { localStorage.setItem('pif_cfg', JSON.stringify(CFG)); } catch (e) { } }
 
 
   </script>
@@ -1673,6 +1674,7 @@ const TYP = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 
     function rngOf(k) {
       if (RNGMAP[k]) return RNGMAP[k];
       if (typeof k === 'string' && k.startsWith('gmax-')) return RNG.ENEMY_ALL;
+      if (typeof k === 'string' && k.startsWith('maxmv-')) return RNG.ENEMY_ALL;   // ★ 极巨(虚拟)招式范围:敌方群体
       const d = MV[k];
       if (!d) return RNG.SELF;
       return d.c === 'X' ? RNG.SELF : RNG.ANY;
@@ -1728,7 +1730,6 @@ const TYP = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 
     A('hadronengine', '强子引擎', '出场开启电场，电场下特攻×1.3');
     A('orichalcumpulse', '绯红脉动', '出场开启晴天，晴天下物攻×1.3');
     A('fairyaura', '妖精气场', '全场妖精招式×1.33'); A('darkaura', '暗黑气场', '全场恶属性招式×1.33');
-    A('intrepidsword', '不挠之剑', '出场时攻击提升'); A('dauntlessshield', '不屈之盾', '出场时防御提升');
     A('multitype', '多属性', '根据石板变换属性');
     A('keeneye', '锐利目光', '命中率不会降低'); A('runaway', '逃跑', '一定能从野生宝可梦逃走'); A('tangledfeet', '蹒跚', '混乱时回避率提升');
     A('illuminate', '发光', '照亮周围'); A('earlybird', '早起', '更快从睡眠中醒来'); A('snowcloak', '雪隐', '冰雹时回避率提升'); A('sandveil', '沙隐', '沙暴时回避率提升');
@@ -1794,7 +1795,6 @@ const TYP = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 
     A('opportunist', '跟风', '对手能力提升时自己也提升');
     A('zerotohero', '全能变身', '回到同行队伍后再次出场时变为全能形态，种族值大幅提高');
     A('eartheater', '食土', '受地面属性招式时回复1/4HP');
-    A('toxicdebris', '毒满地', '受到物理攻击时在对手场地撒下毒菱');
     /* ---- 新增特性（第五批：正作补全） ---- */
     A('rattled', '胆怯', '受到恶/幽灵/虫属性攻击时速度提升1级');
     A('toxicboost', '中毒激升', '中毒或剧毒时物理招式威力×1.5');
@@ -1926,7 +1926,6 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
     A('thermalexchange','热交换','受到火系招式时攻击+1且不会灼伤');
     A('chillingneigh','苍白嘶鸣','击倒对手时攻击提升1级');
     A('grimneigh','漆黑嘶鸣','击倒对手时特攻提升1级');
-    A('thermalexchange','热交换','受火属性招式时攻击提升1级，免疫灼伤');
     A('neutralizinggas','化学变化气体','出场时全场所有特性无效化');
     A('pastelveil','粉彩护幕','自己和同伴不会中毒');
     A('curiousmedicine','怪药','出场时同伴的能力变化重置（单打中无效果）');
@@ -2047,7 +2046,7 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
     M('freezyfrost','冰冷石锤','ice','S',90,100,10,{haze:1});
     M('sparklyswirl','闪闪雷光','fairy','S',90,100,10,{healbell:1});
     M('sizzlyslide','熊熊火爆','fire','P',90,100,10,{ct:1,sec:{st:'burn',ch:100}});
-    M('glitzyglow','闪闪雷光','psychic','S',90,100,10,{screen:'light'});
+    M('glitzyglow','亮亮风暴','psychic','S',90,100,10,{screen:'light'});
     M('baddybad','坏坏领域','dark','S',90,100,10,{screen:'reflect'});
     M('sappyseed','葱葱绿叶','grass','P',90,100,10,{leechseed:1});
     M('bouncybubble','泡泡风暴','water','S',90,100,10,{drain:50});
@@ -2102,7 +2101,6 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
     M('upperhand','快手还击','fighting','P',65,100,15,{ct:1,pri:1,upperhand:1});
     M('malignantchain','毒锁链','poison','S',100,100,5,{sec:{st:'tox',ch:50}});
     M('cosmicpower','宇宙力量','psychic','X',null,null,20,{selfUp:{drop:'def',n:1},selfUp2:{drop:'spd',n:1}});
-    M('speedswap','速度互换','psychic','X',null,null,10,{speedswap:1});
     M('grassknot','打草结','grass','S',null,100,20,{lowkick:1});
     M('hydrosteam','水蒸气','water','S',80,100,15,{hydrosteam:1});
     M('psyblade','精神剑','psychic','P',80,100,15,{psyblade:1,slicing:1});
@@ -6402,7 +6400,9 @@ function openStatusDetail(b) {
         let pips = '';
         if (side === 'e') { const arr = b.ep; pips = '<div class="pips">' + arr.map(x => `<span class="pip ${x.alive() ? '' : 'down'}"></span>`).join('') + '</div>'; }
         const hpnum = side === 'p' ? `<div class="hpnum">${m.hp} / ${m.maxhp}</div>` : (CFG.enemyHpPct ? `<div class="hpnum">${m.hp > 0 ? Math.max(1, Math.ceil(m.hpPct() * 100)) : 0}%</div>` : '');
-        const xp = side === 'p' ? `<div class="xpbar"><div class="xpfill" style="width:${Math.round(100 * (m.xp - Math.pow(m.lvl, 3)) / (Math.pow(m.lvl + 1, 3) - Math.pow(m.lvl, 3)))}%"></div></div>` : '';
+        /* ★ 经验条宽度钳制在0~100%(旧存档xp落后/升级未进位时避免负值或溢出) */
+        const xpPct = (() => { const denom = Math.pow(m.lvl + 1, 3) - Math.pow(m.lvl, 3); if (!denom) return 0; return Math.max(0, Math.min(100, Math.round(100 * (m.xp - Math.pow(m.lvl, 3)) / denom))); })();
+        const xp = side === 'p' ? `<div class="xpbar"><div class="xpfill" style="width:${xpPct}%"></div></div>` : '';
         const it = (m.item && (side === 'p' ? CFG.myItem : CFG.enemyItem)) ? `<div style="font-size:10px;color:#888;font-weight:700">持有：${IT[m.item]?.n || ''}</div>` : '';
         /* ★ 敌方速度线：当前等级下可达的速度范围（性格-速度+0EV ～ 性格+速度+32EV） */
         const speLine = (side === 'e' && CFG.enemySpeedLine) ? (() => {
@@ -6419,7 +6419,7 @@ function openStatusDetail(b) {
         const abRow = (ab && (side === 'p' ? CFG.myAbility : CFG.enemyAbility)) ? `<div style="margin-top:3px"><span class="abchip" title="${ab.d}">${ab.n}</span></div>` : '';
         /* 能力等级实时显示（红升蓝降） */
         const sig = STATKEYS.map(k => m.stages[k]).join(',');
-        const changed = m._stgSig !== null && m._stgSig !== sig;
+        const changed = m._stgSig !== undefined && m._stgSig !== sig;   // ★ 首次渲染(undefined)不播放动画
         m._stgSig = sig;
         const SN = { atk: '攻', def: '防', spa: '特攻', spd: '特防', spe: '速' };
         const stgs = STATKEYS.filter(k => m.stages[k] !== 0).map(k => {
@@ -6595,6 +6595,7 @@ function openStatusDetail(b) {
             /* ★ 双打：阵亡后图片消失；单打保留原有的濒死趴地表现 */
             if (b.doubles) {
               eSpr.style.opacity = 0;
+              eSpr.classList.remove('dyn', 'mega', 'tera', 'stellar', 'faint');   // ★ 清除形态类残留,避免切人时尺寸错位
               this.shadowEl('e', s).classList.add('gone');
               this.teraEl('e', s).classList.add('hidden');
               this.auraEl('e', s).classList.remove('on');
@@ -6611,6 +6612,7 @@ function openStatusDetail(b) {
           else if (Pm && Pm.fainted) {
             if (b.doubles) {
               pSpr.style.opacity = 0;
+              pSpr.classList.remove('dyn', 'mega', 'tera', 'stellar', 'faint');   // ★ 清除形态类残留
               this.shadowEl('p', s).classList.add('gone');
               this.teraEl('p', s).classList.add('hidden');
               this.auraEl('p', s).classList.remove('on');
@@ -6891,26 +6893,6 @@ function openStatusDetail(b) {
     /* ============ 华丽特效引擎（FX） ============
        仅作用于 #fxlayer，非阻塞时序，不影响战斗节奏。
        克制原则：每招最多1次全屏闪光（透明度≤0.22）、最多1次场景震动（≤4px），持续浮层用低频呼吸动画。 */
-    function _stHtml(cls, side, n) {
-      let s = '';
-      const w = side === 'e' ? 200 : 220, h = side === 'e' ? 196 : 206;
-      const charMap = { spark: '⚡', zzz: 'Z', confS: '★', heart: '♥', flame: '', bub: '', iceb: '' };
-      const ch = charMap[cls] || '';
-      for (let i = 0; i < n; i++) {
-        const x = rnd(6, w), y = rnd(10, h);
-        if (cls === 'flame') {
-          const sz = rnd(18, 30);
-          s += `<i class="flame" style="left:${x}px;bottom:${rnd(2, 42)}px;width:${sz}px;height:${Math.round(sz * 1.4)}px;animation-delay:${rnd(0, 16) / 10}s"></i>`;
-        } else if (cls === 'iceb') {
-          s += `<i class="iceb" style="left:${x}px;top:${rnd(2, 26)}px;animation-delay:${rnd(0, 12) / 10}s"></i>`;
-        } else if (cls === 'bub') {
-          s += `<i class="bub" style="left:${x}px;bottom:${rnd(0, 40)}px;width:${rnd(8, 16)}px;height:${rnd(8, 16)}px;animation-delay:${rnd(0, 18) / 10}s"></i>`;
-        } else {
-          s += `<i class="${cls}" style="left:${x}px;top:${y}px;font-size:${rnd(12, 24)}px;animation-delay:${rnd(0, 20) / 10}s">${ch}</i>`;
-        }
-      }
-      return s;
-    }
     /* ============ 精良音效引擎（SND）============
        专属技能音效：由 token 描述符拼装，实时 Web Audio 合成。
        CFG.fancyAudio 控制：开启走专属音效，关闭由调用方回退简约通用音效。 */
@@ -6981,11 +6963,15 @@ function openStatusDetail(b) {
     /* ★ 旋转/缩放窗口后清掉内联尺寸，按当前 CSS 重新做原生等比缩放 */
     window.addEventListener('resize', () => {
       FX.invalidateRects();
-      [BUI.espr, BUI.pspr].forEach(spr => {
-        if (!spr) return;
-        spr.style.width = ''; spr.style.height = ''; spr.style.top = '';
-        BUI.fitSprite(spr === BUI.espr ? 'e' : 'p');
-      });
+      /* ★ 双打四个精灵图全部重建(槽0+槽1),避免旋转/缩放后第二只尺寸失真 */
+      for (const slot of [0, 1]) {
+        for (const side of ['e', 'p']) {
+          const spr = BUI.sprEl(side, slot);
+          if (!spr) continue;
+          spr.style.width = ''; spr.style.height = ''; spr.style.top = '';
+          BUI.fitSprite(side, slot);
+        }
+      }
     });
 
   </script>
@@ -7006,7 +6992,7 @@ const FX = {
       /* ★ 布局缓存：精灵/图层矩形只在出场/换人/尺寸变化/动画开始时改变，
          缓存后每次技能多阶段演出只读取一次，避免逐个粒子触发强制重排 */
       _rects: {}, _rectGen: 0, _layerRect: null,
-      invalidateRects() { this._rectGen++; this._layerRect = null; },
+      invalidateRects() { this._rectGen++; this._layerRect = null; this._psize = null; },   // ★ 同时清粒子尺寸缓存(resize后字号/尺寸可能变化)
       _layerRectGet() {
         if (!this._layerRect) this._layerRect = this.layer().getBoundingClientRect();
         return this._layerRect;
@@ -7052,10 +7038,11 @@ const FX = {
       /* 低频全屏闪光：单次淡出（竖屏时减半强度，且已有闪光层时跳过，避免连续命中多层闪光叠加闪烁） */
       flash(opacity, dur) {
         if (!this.on()) return;
-        if (this.isPortrait() && this.layer().querySelector('.fxFlash')) return;
+        const L = this.layer(); if (!L) return;   // ★ 层不存在时安全退出
+        if (this.isPortrait() && L.querySelector('.fxFlash')) return;
         const d = el('div', 'fxFlash');
         d.style.setProperty('--fo', this.isPortrait() ? (opacity || .16) * .5 : (opacity || .16));
-        this.layer().appendChild(d);
+        L.appendChild(d);
         setTimeout(() => d.remove(), (dur || 450) + 80);
       },
       p(opts) {
@@ -7078,9 +7065,9 @@ const FX = {
         const layer = this.layer();
         layer.appendChild(d);
         if (opts.center !== false) {
-          /* ★ 尺寸缓存：同 class+char 的粒子尺寸恒定，首测后复用，
-             避免每个粒子都触发一次强制同步布局 */
-          const k = (opts.cls || '') + '|' + (opts.char || '');
+          /* ★ 尺寸缓存：同 class+char+w+h 的粒子尺寸恒定，首测后复用，
+             避免每个粒子都触发一次强制同步布局（缓存键含 w/h，避免异尺寸同类粒子复用错误测量值） */
+          const k = (opts.cls || '') + '|' + (opts.char || '') + '|' + w + '|' + h;
           let sz = this._psize && this._psize[k];
           if (!sz) { sz = [d.offsetWidth, d.offsetHeight]; (this._psize = this._psize || {})[k] = sz; }
           d.style.left = (opts.x - sz[0] / 2) + 'px';
@@ -7456,7 +7443,7 @@ const FX = {
         if (mv.sound) this.wave(foeSide, cfg, tSlot);
         if (mv.wind) this.gust(foeSide, cfg, tSlot);
         if (mv.punch) this.p({ cls: 'fxGust', x: B.x + rnd(-20, 20), y: B.y, c: '#fff', an: 'fxGustA', dur: .4, dx: rnd(-40, 40), delay: .05 });
-        if (mv.bite) this.slash(foeSide, { c: cfg.c, c2: '#fff' });
+        if (mv.bite) this.slash(foeSide, { c: cfg.c, c2: '#fff' }, tSlot);
         if (mv.multi) for (let i = 0; i < 3; i++) this.p({ cls: 'fxRing', x: B.x + rnd(-22, 22), y: B.y + rnd(-22, 22), c: cfg.c2 || cfg.c, an: 'fxRingB', dur: .45, delay: .14 + i * .1 });
         if (mv.drain) {
           const A = this.center(side, aSlot);
@@ -7644,23 +7631,6 @@ const FX = {
       },
       clearSt() {
         ['e', 'p'].forEach(s => { const l = $(s === 'e' ? '#estfx' : '#pstfx'); if (l) l.innerHTML = ''; });
-      },
-      setSt(side, m) {
-        const l = $(side === 'e' ? '#estfx' : '#pstfx');
-        if (!l) return;
-        let html = '';
-        if (m && m.alive()) {
-          const S = m.status;
-          if (S === 'burn') html += _stHtml('flame', side, 5);
-          if (S === 'par') html += _stHtml('spark', side, 6);
-          if (S === 'psn') html += _stHtml('bub', side, 6);
-          if (S === 'tox') html += _stHtml('bub', side, 8);
-          if (S === 'sleep') html += _stHtml('zzz', side, 3);
-          if (S === 'frz') html += _stHtml('iceb', side, 5) + '<i class="iceBlock" style="left:6px;top:8px"></i>';
-          if (m.vol && m.vol.confuse > 0) html += _stHtml('confS', side, 3);
-          if (m.vol && m.vol.attract) html += _stHtml('heart', side, 3);
-        }
-        if (l._sig !== html) { l._sig = html; l.innerHTML = html; }
       },
       /* ---- 形态转换演出（基格尔德群聚 / 弱丁鱼鱼群 / 画皮破碎） ---- */
       transform(side, kind, slot = 0) {
@@ -8136,6 +8106,7 @@ function setDlgStyleClass(el, st, prefix) {
     /* ★ 冠军级图鉴面板（对战工厂/对战塔共用，codex 全套样式）
        opts: { title, list:[{name,sprite,teams,dbl,lines,hidden}], champs:[] 已解锁名单, tagMap:{name:'策略标签'} } */
     function openChampionCodex(opts) {
+      opts.champs = Array.isArray(opts.champs) ? opts.champs : [];   // ★ 容错:未传解锁名单按空处理
       const ov = $('#partyOv'); ov.classList.remove('hidden'); ov.innerHTML = '';
       const box = el('div', 'ovBox codexWrap codexMode-single'); box.style.cssText = 'max-width:820px'; ov.appendChild(box);
       let offEsc = null;
@@ -8266,7 +8237,7 @@ function setDlgStyleClass(el, st, prefix) {
         if (spriteId) { spr.classList.remove('hidden'); setSprite(spr, spriteId); } else spr.classList.add('hidden');
         const t = $('#dlgText'); t.textContent = ''; $('#dlgChoices').innerHTML = '';
         let i = 0, done = false;
-        const iv = setInterval(() => { if (i < text.length) { t.textContent += text[i++]; if (i % 2) AU.blip(); } else { clearInterval(iv); done = true; } }, 18);
+        const iv = setInterval(() => { if (i < text.length) { t.textContent += text[i++]; if (i % 2 === 0) AU.blip(); } else { clearInterval(iv); done = true; } }, 18);
         const h = async () => {
           if (!done) { clearInterval(iv); t.textContent = text; done = true; return; }
           box.removeEventListener('click', h); window.removeEventListener('keydown', kd);
@@ -8306,7 +8277,7 @@ function setDlgStyleClass(el, st, prefix) {
       'substitute': { c: (b, m) => !m.vol.substitute && m.hp > m.maxhp / 4, s: 12, miss: -10 },
       'wish': { c: (b, m) => !m.vol.wish && m.hpPct() < .6, s: 12, miss: -12 },
       'yawn': { c: (b, m, f) => f && b.foesOf(m).includes(f) && !f.status && !f.vol.drowsy, s: 10, miss: -15 },
-      'roar': { c: (b, m, f) => f && b.foesOf(m).includes(f) && b.ep.filter(x => x.alive()).length > 1 && f.stages.atk + f.stages.spa > 0, s: 10, miss: -8 },
+      'roar': { c: (b, m, f) => f && b.foesOf(m).includes(f) && (b.sideOf(m) === 'p' ? b.ep : b.pp).filter(x => x.alive()).length > 1 && f.stages.atk + f.stages.spa > 0, s: 10, miss: -8 },
       'refresh': { c: (b, m) => !!m.status, s: 12, miss: -12 },
       'healbell': { c: (b, m) => b.fieldMons(b.sideOf(m)).some(x => x.status), s: 14, miss: -10 },
       'aromatherapy': { c: (b, m) => b.fieldMons(b.sideOf(m)).some(x => x.status), s: 14, miss: -10 },
@@ -8384,8 +8355,8 @@ function setDlgStyleClass(el, st, prefix) {
       if (!m || !foe || foe.fainted) return null;
       if (m.vol.binding > 0 && !m.types.includes('ghost') && !m.has('runaway') && m.item !== 'smokeball') return '束缚';
       if (foe.has('shadowtagx')) return '踩影';
-      if (foe.has('magnetpull') && m.types.includes('steel')) return '磁力';
-      if (foe.has('arenatrap') && battle.grounded(m)) return '沙穴';
+      if (foe.has('magnetpull') && m.types.includes('steel') && !m.types.includes('ghost')) return '磁力';
+      if (foe.has('arenatrap') && battle.grounded(m) && !m.types.includes('ghost')) return '沙穴';
       if (m.vol.gmaxTrap) return '超极巨幽灵陷阱';
       if (m.vol.commanderLock) return '发号施令';
       return null;
@@ -8472,6 +8443,8 @@ class Battle {
         AU.playMusic('battle');
         this.musicBase = 'battle';
         this._aiThinkingPending = null;   // ★ 清空上场的挂起思考
+        this._aiFailLogged = false;   // ★ 每场重置真实AI失败日志标记
+        this._aiState = null;
         window.curBattle = this;          // ★ 供记录面板随时刷新渲染
         /* ★ 真实AI连接状态提示（写入战斗记录，便于排查） */
         if (this.realAIOn()) { this._aiState = 'on'; this.addLog('🤖 真实AI已开启：本场对手由API实时决策'); }
@@ -8638,7 +8611,7 @@ class Battle {
         const keepStellar = (m.tera && m.teraType === 'stellar') ? (m.vol && m.vol.stellarUsed) : null;
         m.vol = {}; m.vol.turnsActive = 0; if (m.id === 778 && !m.disguiseUsed) m.vol.disguise = true; if (m.id === 875 && !m.iceHeadUsed) m.vol.iceHead = true; m.vol.switchedInThisTurn = true; m.vol.wasSwitchedOut = keepSwitched; m.stages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }; m.fainted = false;
         if (keepStellar) m.vol.stellarUsed = keepStellar;
-        m._stgSig = null;   // 换人时重置能力变化动画记录，避免误触发
+        m._stgSig = STATKEYS.map(k => m.stages[k]).join(',');   // ★ 换人基线=重置后的能力(避免首次渲染误触发动画)
         if (m._transformed) { m.id = m._originalId; m.sp = m._originalSp; m.name = m._originalName; m.types = m._originalTypes; m.baseTypes = m._originalBaseTypes; m.ability = m._originalAbility; m.baseAbility = m._originalBaseAbility; m.moves = m._originalMoves; m.mega = null; m._transformed = false; m.recalc(); if (m.hp > m.maxhp) m.hp = m.maxhp; }
         /* ★ 幻觉：上场前即设置伪装（显示伪装宝可梦的外观与名称） */
         if (m.has('illusion')) {
@@ -9053,8 +9026,8 @@ class Battle {
         this.wx = w; this.wxT = isPrimal || w === 'delta' ? 99 : 5;
         const actNm = { sun: '大晴天', rain: '下雨了', sand: '刮起了沙暴', hail: '下起了冰雹', delta: '德尔塔气流笼罩了全场', desolate: '终结之地笼罩了全场！火属性招式的威力提升了！水属性招式已经无效了！', primordial: '始源之海笼罩了全场！水属性招式的威力提升了！火属性招式已经无效了！' }[w];
         await say(`${actNm}！`);
-        if (w === 'sun' || w === 'desolate') { for (const mon of [this.P(), this.E()]) { if (mon && mon.alive() && mon.has('protosynthesis') && mon !== m) await say(`${mon.logName} 的古代活性发动了！${STN[mon.bestStat()]}提升了！`); } }
-        if (w === 'rain' || w === 'primordial') { for (const mon of [this.P(), this.E()]) { if (mon && mon.alive() && mon.has('raindish') && mon !== m) await say(`${mon.logName} 的雨盘回复了HP！`); } }
+        if (w === 'sun' || w === 'desolate') { for (const mon of [...this.fieldMons('p'), ...this.fieldMons('e')]) { if (mon && mon.alive() && mon.has('protosynthesis') && mon !== m) await say(`${mon.logName} 的古代活性发动了！${STN[mon.bestStat()]}提升了！`); } }
+        if (w === 'rain' || w === 'primordial') { for (const mon of [...this.fieldMons('p'), ...this.fieldMons('e')]) { if (mon && mon.alive() && mon.has('raindish') && mon !== m) await say(`${mon.logName} 的雨盘回复了HP！`); } }
         BUI.refresh(this);   // ★ 天气变化立即刷新背景特效
       }
       async setTerrain(t, m) {
@@ -9064,9 +9037,9 @@ class Battle {
         /* ★ 大地薄膜：场地持续8回合 */
         this.terrainT = (m && !m.has('klutz') && m.item === 'terrainextender') ? 8 : 5;
         await say(`场地变成了${TERRNAME[t]}！`);
-        if (t === 'electric') { for (const mon of [this.P(), this.E()]) { if (mon && mon.alive() && mon.has('quarkdrive') && mon !== m) await say(`${mon.logName} 的夸克充能发动了！${STN[mon.bestStat()]}提升了！`); } }
+        if (t === 'electric') { for (const mon of [...this.fieldMons('p'), ...this.fieldMons('e')]) { if (mon && mon.alive() && mon.has('quarkdrive') && mon !== m) await say(`${mon.logName} 的夸克充能发动了！${STN[mon.bestStat()]}提升了！`); } }
         /* ★ 场地种子：场上的宝可梦若持有对应种子则立即触发 */
-        for (const mon of [this.P(), this.E()]) { if (mon && mon.alive() && mon !== m) await this.maybeSeed(mon); }
+        for (const mon of [...this.fieldMons('p'), ...this.fieldMons('e')]) { if (mon && mon.alive() && mon !== m) await this.maybeSeed(mon); }
         BUI.refresh(this);   // ★ 场地变化立即刷新背景特效
       }
       /* ★ 场地种子触发（青草/电气→物防+1，精神/薄雾→特防+1），消耗道具 */
@@ -9699,8 +9672,18 @@ class Battle {
                 AU.ok(); close({ type: 'ball', item: k }); return;
               }
               if (k === 'revive') {
-                const idx = this.pp.findIndex(m => m.fainted); if (idx < 0) { toast('没有濒死的宝可梦'); AU.no(); return; }
-                AU.ok(); close({ type: 'item', item: k, idx }); return;
+                if (!this.pp.some(m => m.fainted)) { toast('没有濒死的宝可梦'); AU.no(); return; }
+                /* ★ 可选择复活对象(而非固定第一只濒死) */
+                ov.classList.add('hidden');
+                if (offEsc) { offEsc(); offEsc = null; }
+                const target = await this.chooseFaintedMon(this.pp);
+                if (!target) {
+                  ov.classList.remove('hidden');
+                  offEsc = onEsc(() => { AU.no(); close(null); });
+                  return;
+                }
+                close({ type: 'item', item: k, idx: this.pp.indexOf(target) });
+                return;
               }
               // ★ 治疗类：先关闭背包面板，再打开专用选择面板（可选当前出场，满血不可用）
               ov.classList.add('hidden');
@@ -9942,7 +9925,8 @@ class Battle {
         // 状态检查
         /* ★ 绝对睡眠：始终处于睡眠状态但可以行动 */
         if (mon.has('comatose') && mon.status === 'sleep') { /* 不阻塞行动 */ }
-        /* ★ 睡眠：第一回合必睡 → 第二回合1/3概率醒 → 第三回合必醒（最多2回合无法行动） */
+        /* ★ 睡眠：第一回合必睡 → 第二回合1/3概率醒 → 第三回合必醒（最多2回合无法行动）
+           早期鸟(earlybird):睡眠计数从1起算,第一回合即有1/3概率醒,第二回合必醒 */
         else if (mon.status === 'sleep') {
           if (mon.sleepT >= 2) {
             /* 第一回合：必定无法行动 */
@@ -11617,11 +11601,14 @@ class Battle {
           }
           // 黄金之躯（场地技/天气/戏法空间除外）
           if (foe.has('goodasgold') && !mv.hazard && mv.k !== 'trickroom' && !mv.weather) { this.abBanner(foe); await say(`${foe.logName} 的黄金之躯发动了！变化招式无效！`); return; }
+          // ★ 恶作剧之心（反弹前判定）：原使用者对恶系目标无效——此时招式不生效，魔法镜也不应反弹
+          const pranksterBlocked = mon.has('prankster') && foe.types.includes('dark') && !mv.hazard && !mv.weather && mv.k !== 'trickroom';
+          if (pranksterBlocked) { await say(`${foe.logName} 无视了恶作剧！变化招式失败了！`); return; }
           // 魔法镜（场地技/天气/戏法空间除外）
           if (foe.has('magicbounce') && !mv.hazard && mv.k !== 'trickroom' && !mv.weather && !mon.has('moldbreaker')) {
             this.abBanner(foe); await say(`${foe.logName} 的魔法镜反弹了招式！`);[mon, foe] = [foe, mon];
           }
-          // ★ 恶作剧之心：变化招式对恶系宝可梦无效（场地技/天气/戏法空间除外）
+          // ★ 恶作剧之心（反弹后判定）：反弹后的使用者（原目标）对恶系目标（原使用者）无效
           if (mon.has('prankster') && foe.types.includes('dark') && !mv.hazard && !mv.weather && mv.k !== 'trickroom') { await say(`${foe.logName} 无视了恶作剧！变化招式失败了！`); return; }
           // ★ 变化招式不参与属性克制（电磁波除外：电属性变化招式对地面系无效）
           // 状态免疫（钢免疫中毒、火免疫灼伤等）由 inflictStatus 处理，不在此判定
@@ -13841,15 +13828,16 @@ const GM = {
     }
     function loadStoryToGM(i) {
       const d = loadStorySlot(i);
-      if (!d || !d.exists) return false;
+      /* ★ 损坏存档防御:exists 标记存在但缺 story 字段/结构异常时按无效处理,不抛错 */
+      if (!d || !d.exists || !d.story || typeof d.story !== 'object') return false;
       GM.story.started = d.story.started;
       GM.story.idx = d.story.idx;
       GM.story.badges = d.story.badges;
       GM.story.rivalStarter = d.story.rivalStarter;
       GM.story.battleCount = d.story.battleCount || 0;
-      GM.story.party = d.story.party.map(deserializeMon);
-      GM.story.box = (d.story.box || []).map(deserializeMon);
-      GM.bag = { ...d.bag };
+      GM.story.party = Array.isArray(d.story.party) ? d.story.party.map(deserializeMon) : [];
+      GM.story.box = Array.isArray(d.story.box) ? d.story.box.map(deserializeMon) : [];
+      GM.bag = (d.bag && typeof d.bag === 'object') ? { ...d.bag } : {};
       GM.storySlot = i;
       return true;
     }
@@ -13918,12 +13906,13 @@ const GM = {
     function saveTeams(teams) {
       localStorage.setItem('pif_teams', JSON.stringify(teams));
     }
-    /* ★ 队伍数据序列化（供组队编辑与对战塔提交） */
+    /* ★ 队伍数据序列化（供组队编辑与对战塔提交）
+       超极巨:名单内且未显式关闭(默认开启)存 true,避免重载后默认态变关闭 */
     function serializeTeamMon(m) {
       return {
         id: m.id, lvl: m.lvl, iv: m.iv, ev: m.ev, nature: m.nature, item: m.item,
         tera: m.teraType, ability: m.ability, moves: m.moves.map(x => x.k),
-        gmax: !!m._userGmax || (m.vol && m.vol.canGmax === true)
+        gmax: !!m._userGmax || (m.vol && m.vol.canGmax === true) || (typeof GMAXLIST !== 'undefined' && GMAXLIST.has(m.id) && m._userGmax !== false && (!m.vol || m.vol.canGmax !== false))
       };
     }
     function deserializeTeamMon(d) {
@@ -15082,7 +15071,7 @@ ${GM.fac.round >= 3 && GM.fac.round % 2 === 1 && GM.fac.win === 6 ? '<br><b clas
             /* ★ 提前决定下一场对手类型，在交换界面同步提示，方便玩家针对性选宝可梦 */
             const nextExpert = this.rollExpert(GM.fac.round, GM.fac.win, GM.fac.mode === 'pick4double');
             GM.fac.nextExpert = nextExpert;
-            await dlg('广播', `胜利！获得 ${bpGain} BP${bpMult === 2 ? '（双打×2）' : ''}！可以选择交换对手的宝可梦。`, 132);
+            await dlg('广播', `胜利！获得 ${bpGain} BP！可以选择交换对手的宝可梦。`, 132);
             await this.swapScreen(et.team, nextExpert);
           }
           /* ★ 每3场分配对战点数 */
@@ -15351,7 +15340,7 @@ ${nextExpert.type ? `<br><span style="color:${TCOL[nextExpert.type]};font-size:1
       },
       async chapterLoop() {
         const S = GM.story;
-        const badge = async n => { S.badges++; AU.jingle('badge'); await dlg('广播', '🏅 获得了 ' + n + '！(' + S.badges + '/3)', 95); autoSaveStory(); };
+        const badge = async n => { S.badges++; AU.jingle('badge'); await dlg('广播', '🏅 获得了 ' + n + '！(' + S.badges + '/4)', 95); autoSaveStory(); };
         switch (S.idx) {
           case 1:
             await dlg('广播', '【第1章 · 常磐森林】沿着 1 号道路前进，先去常磐森林看看吧。野外 encounter 可以用精灵球收服宝可梦！', 16);
@@ -15390,7 +15379,7 @@ ${nextExpert.type ? `<br><span style="color:${TCOL[nextExpert.type]};font-size:1
             });
             S.idx = 7; S.idx = 7; autoSaveStory(); break;
           case 7:
-            await dlg('广播', '【最终章 · 冠军之路】收集齐 3 枚徽章的你，获得了挑战四天王……不，直接挑战冠军的资格！冠军正是你的劲敌——小茂！', 149);
+            await dlg('广播', '【最终章 · 冠军之路】收集齐 4 枚徽章的你，获得了挑战四天王……不，直接挑战冠军的资格！冠军正是你的劲敌——小茂！', 149);
             await this.heal();
             await dlg('小茂', '我等这一刻很久了。踩着你登上冠军宝座的人，只能是我！', 6);
             {
@@ -15430,8 +15419,8 @@ ${nextExpert.type ? `<br><span style="color:${TCOL[nextExpert.type]};font-size:1
     ============================================================ */
     'use strict';
 function statBar(v) { return `<div class="statRow"><span style="width:34px;color:#888;font-weight:900">${''}</span></div>`; }
-    /* ★ 双打独占技能标记：图鉴招式池中标注「双打独占」（加速特性宝可梦的保护除外——工厂中单打也必带） */
-    function dblTag(k, sp) { return DOUBLE_ONLY.includes(k) && !(k === 'protect' && sp && (sp.ab.includes('speedboost') || (MEGA[sp.id] && MEGA[sp.id].a === 'speedboost'))) ? ' <span class="dblOnly">双打独占</span>' : ''; }
+    /* ★ 双打独占技能标记：图鉴招式池中标注「双打独占」（守住虽从工厂单打池排除，但并非双打独占技能，不标注） */
+    function dblTag(k, sp) { return DOUBLE_ONLY.includes(k) && k !== 'protect' ? ' <span class="dblOnly">双打独占</span>' : ''; }
     /* 图鉴预览：50级、中性性格、无对战点数，用于展示完整详情 */
     function previewMon(sp) {
       const p = new P(sp.id, 50, { iv: 25, ev: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, nature: NATURES[0], moves: sp.mv.slice(0, 4) });
@@ -15556,7 +15545,7 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
                 const fsp = SPDB[fid];
                 if (!fsp) return;
                 if (ty && !fsp.t.includes(ty)) return;
-                if (q && !fsp.n.includes(q) && !String(fid).includes(q)) return;
+                if (q && !fsp.n.includes(q) && String(fid) !== q) return;
                 const fc = el('div', 'dexCell');
                 fc.style.borderColor = '#d4a017';
                 const fimg = new Image(); setSprite(fimg, fid); fc.appendChild(fimg);
@@ -15571,10 +15560,9 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
                 const fsp = SPDB[fid];
                 if (!fsp) return;
                 if (ty && !fsp.t.includes(ty)) return;
-                if (q && !fsp.n.includes(q) && !String(fid).includes(q)) return;
+                if (q && !fsp.n.includes(q) && String(fid) !== q) return;
                 const fc = el('div', 'dexCell');
-                fc.style.borderColor = '#4a8cd4';
-                const fimg = new Image(); setSprite(fimg, fid); fc.appendChild(fimg);
+                fc.style.borderColor = '#4a8cd4';                const fimg = new Image(); setSprite(fimg, fid); fc.appendChild(fimg);
                 fc.insertAdjacentHTML('beforeend', `<div class="no" style="color:#4a8cd4">#${String(fid).padStart(4, '0')}◎</div><div class="nm" style="color:#4a8cd4;font-size:10px">${fsp.n}</div>`);
                 fc.onclick = () => { AU.cursor(); dexDetail(fsp); };
                 grid.appendChild(fc);
@@ -15634,118 +15622,15 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
       }
       render(); dexDetail(SPDB[6]);
     }
-    /* ============ 自由对战·宝可梦配置面板 ============ */
-    function openFreeMonConfig(sp, lvl) {
-      return new Promise(res => {
-        const ov = $('#partyOv'); ov.classList.remove('hidden'); ov.innerHTML = '';
-        const box = el('div', 'ovBox panel'); box.style.maxWidth = '640px'; ov.appendChild(box);
-        let offEsc = null;
-        const finish = v => { if (offEsc) { offEsc(); offEsc = null; } ov.classList.add('hidden'); res(v); };
-        offEsc = onEsc(() => { AU.no(); finish(null); });
-        const defTera = sp.id === 1017 ? 'grass' : sp.t.split('/')[0];
-        const cfg = { item: null, nature: NATURES[0], ev: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, tera: defTera, moves: sp.mv.slice(0, 4) };
-        box.appendChild(el('h3', 'disp', `配置 · ${sp.n} · Lv${lvl}`));
-        /* 道具 */
-        const itemRow = el('div', 'setRow'); itemRow.innerHTML = '<div><b>道具</b><div style="font-size:11px;color:#888;font-weight:400">持有道具</div></div>';
-        const itemSel = el('select', ''); itemSel.style.cssText = 'margin-left:auto;padding:4px 8px;border:2px solid var(--ink);border-radius:6px;font-family:inherit;font-size:13px;max-width:220px';
-        itemSel.add(new Option('无道具', ''));
-        Object.values(IT).forEach(it => itemSel.add(new Option(it.n, it.k)));
-        itemSel.onchange = () => {
-          cfg.item = itemSel.value || null;
-          /* ★ 厄诡椪：根据面具锁定太晶属性与特性 */
-          if (sp.id === 1017) {
-            const maskTera = { wellspringmask:'water', hearthflamemask:'fire', cornerstonemask:'rock' };
-            const maskAb = { wellspringmask:'waterabsorb', hearthflamemask:'moldbreaker', cornerstonemask:'sturdy' };
-            if (maskTera[cfg.item]) {
-              cfg.tera = maskTera[cfg.item];
-              cfg.ability = maskAb[cfg.item];
-              teraSel.value = cfg.tera;
-              teraSel.disabled = true;
-            } else {
-              cfg.tera = 'grass';
-              cfg.ability = 'defiant';
-              teraSel.value = 'grass';
-              teraSel.disabled = true;
-            }
-          }
-          AU.cursor();
-        };
-        itemRow.appendChild(itemSel); box.appendChild(itemRow);
-        /* 性格 */
-        const natRow = el('div', 'setRow'); natRow.innerHTML = '<div><b>性格</b><div style="font-size:11px;color:#888;font-weight:400">影响能力增减</div></div>';
-        const natSel = el('select', ''); natSel.style.cssText = 'margin-left:auto;padding:4px 8px;border:2px solid var(--ink);border-radius:6px;font-family:inherit;font-size:13px;max-width:220px';
-        NATURES.forEach((nat, idx) => natSel.add(new Option(nat.n + (nat.up ? `（↑${STATNM[nat.up]} ↓${STATNM[nat.down]}）` : '（无修正）'), idx)));
-        natSel.onchange = () => { cfg.nature = NATURES[+natSel.value]; AU.cursor(); refreshEV(); };
-        natRow.appendChild(natSel); box.appendChild(natRow);
-        /* 太晶属性 */
-        const teraRow = el('div', 'setRow'); teraRow.innerHTML = '<div><b>太晶属性</b><div style="font-size:11px;color:#888;font-weight:400">太晶化后的属性</div></div>';
-        const teraSel = el('select', ''); teraSel.style.cssText = 'margin-left:auto;padding:4px 8px;border:2px solid var(--ink);border-radius:6px;font-family:inherit;font-size:13px;max-width:220px';
-        TYP.forEach(t => teraSel.add(new Option(TNAME[t], t)));
-        teraSel.value = cfg.tera;
-        teraSel.onchange = () => { cfg.tera = teraSel.value; AU.cursor(); };
-        teraRow.appendChild(teraSel); box.appendChild(teraRow);
-        /* ★ 厄诡椪初始锁定：根据当前道具锁定太晶属性 */
-        if (sp.id === 1017) {
-          const maskTera = { wellspringmask:'water', hearthflamemask:'fire', cornerstonemask:'rock' };
-          cfg.tera = maskTera[cfg.item] || 'grass';
-          cfg.ability = { wellspringmask:'waterabsorb', hearthflamemask:'moldbreaker', cornerstonemask:'sturdy' }[cfg.item] || 'defiant';
-          teraSel.value = cfg.tera;
-          teraSel.disabled = true;
-        }
-        /* 对战点数 */
-        box.appendChild(el('h3', 'disp', '对战点数（总和≤66，单项≤32）'));
-        const evInfo = el('div', ''); evInfo.style.cssText = 'font-size:12px;color:#888;margin:4px 0'; box.appendChild(evInfo);
-        const evWrap = el('div', ''); box.appendChild(evWrap);
-        const keys = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], names = ['HP', '攻击', '防御', '特攻', '特防', '速度'];
-        const stCols = ['#e07b00', '#e2574c', '#3f8fe0', '#8a63d2', '#4caf7d', '#e0912b'];
-        const ctrls = {};
-        function refreshEV() {
-          const used = keys.reduce((a, k) => a + cfg.ev[k], 0), remain = EV_MAX - used;
-          const nat = cfg.nature;
-          evInfo.innerHTML = `已用 <b>${used}</b>/${EV_MAX} · 剩余 <b style="color:${remain > 0 ? '#3ecf6c' : '#e2574c'}">${remain}</b>`;
-          keys.forEach((k, i) => {
-            const c = ctrls[k]; if (!c) return;
-            c.val.textContent = cfg.ev[k];
-            c.name.innerHTML = `${names[i]}${nat.up === k ? ' <b style="color:#e2574c">↑</b>' : nat.down === k ? ' <b style="color:#3f8fe0">↓</b>' : ''}`;
-            c.minus.disabled = cfg.ev[k] <= 0; c.plus.disabled = cfg.ev[k] >= EV_STAT || remain <= 0;
-          });
-        }
-        keys.forEach((k, i) => {
-          const r = el('div', ''); r.style.cssText = 'display:flex;align-items:center;gap:8px;margin:5px 0';
-          const name = el('span', ''); name.style.cssText = `width:52px;font-weight:900;color:${stCols[i]}`;
-          const minus = el('button', 'btn tiny', '－'), val = el('span', 'px', '0'), plus = el('button', 'btn tiny', '＋');
-          val.style.cssText = 'font-size:9px;width:34px;text-align:center';
-          r.appendChild(name); r.appendChild(minus); r.appendChild(val); r.appendChild(plus);
-          minus.onclick = () => { if (cfg.ev[k] > 0) { cfg.ev[k]--; AU.cursor(); refreshEV(); } };
-          plus.onclick = () => { const used = keys.reduce((a, kk) => a + cfg.ev[kk], 0); if (cfg.ev[k] < EV_STAT && used < EV_MAX) { cfg.ev[k]++; AU.cursor(); refreshEV(); } };
-          evWrap.appendChild(r); ctrls[k] = { name, minus, val, plus };
-        });
-        refreshEV();
-        /* 配招 */
-        box.appendChild(el('h3', 'disp', `配招（最多4招，共${sp.mv.length}个可选）`));
-        const mvInfo = el('div', ''); mvInfo.style.cssText = 'font-size:12px;color:#888;margin:4px 0'; box.appendChild(mvInfo);
-        const mvWrap = el('div', ''); mvWrap.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:180px;overflow:auto'; box.appendChild(mvWrap);
-        function refreshMoves() {
-          mvInfo.textContent = `已选 ${cfg.moves.length}/4`;
-          mvWrap.innerHTML = '';
-          sp.mv.forEach(k => {
-            const d = MV[k]; if (!d) return;
-            const selected = cfg.moves.includes(k);
-            const b = el('button', 'btn tiny' + (selected ? ' blue' : ''), d.n);
-            b.style.cssText += 'font-size:11px;justify-content:flex-start;';
-            b.title = `${TNAME[d.t]} · ${d.c === 'P' ? '物理' : d.c === 'S' ? '特殊' : '变化'}${d.p ? ' · 威力' + d.p : ''}`;
-            b.onclick = () => { if (selected) { cfg.moves = cfg.moves.filter(x => x !== k); } else { if (cfg.moves.length >= 4) { toast('最多4招！'); AU.no(); return; } cfg.moves.push(k); } AU.cursor(); refreshMoves(); };
-            mvWrap.appendChild(b);
-          });
-        }
-        refreshMoves();
-        /* 确认/取消 */
-        const btnRow = el('div', ''); btnRow.style.cssText = 'display:flex;gap:10px;margin-top:14px';
-        const ok = el('button', 'btn red', '确认配置');
-        ok.onclick = () => { if (!cfg.moves.length) { toast('请至少选择1个招式！'); AU.no(); return; } AU.ok(); finish(cfg); };
-        const cancel = el('button', 'btn', '取消'); cancel.onclick = () => { AU.no(); finish(null); };
-        btnRow.appendChild(ok); btnRow.appendChild(cancel); box.appendChild(btnRow);
-      });
+    /* ============ 自由对战·宝可梦配置面板 ============
+       (配置面板实际由 openMonConfig 承担；openFreeMonConfig 为未使用的旧实现，已删除) */
+    /* ★ 持久元素的监听重新绑定（buildFree 可被多次调用：先移除旧监听避免累积） */
+    function bindFree(elm, ev, fn) {
+      if (!elm) return;
+      const key = '_fb_' + ev;
+      if (elm[key]) elm.removeEventListener(ev, elm[key]);
+      elm[key] = fn;
+      elm.addEventListener(ev, fn);
     }
     function buildFree() {
       const genSel = $('#freeGen'), tySel = $('#freeType');
@@ -15896,7 +15781,7 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
                 const fsp = SPDB[fid];
                 if (!fsp) return;
                 if (ty && !fsp.t.includes(ty)) return;
-                if (q && !fsp.n.includes(q) && !String(fid).includes(q)) return;
+                if (q && !fsp.n.includes(q) && String(fid) !== q) return;
                 renderPick(fsp, fid);
               });
             }
@@ -15906,15 +15791,15 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
                 const fsp = SPDB[fid];
                 if (!fsp) return;
                 if (ty && !fsp.t.includes(ty)) return;
-                if (q && !fsp.n.includes(q) && !String(fid).includes(q)) return;
+                if (q && !fsp.n.includes(q) && String(fid) !== q) return;
                 renderPick(fsp, fid);
               });
             }
           });
       };
-      $('#freeSearch').addEventListener('input', debounce(render));
-      ['input', 'change'].forEach(ev => { genSel.addEventListener(ev, render); tySel.addEventListener(ev, render); });
-      $('#freeSort').addEventListener('change', render);
+      bindFree($('#freeSearch'), 'input', debounce(render));
+      ['input', 'change'].forEach(ev => { bindFree(genSel, ev, render); bindFree(tySel, ev, render); });
+      bindFree($('#freeSort'), 'change', render);
       $('#freeLvl').oninput = e => { lvl = +e.target.value; $('#freeLvlV').textContent = lvl; playerTeam.forEach(t => t.lvl = lvl); enemyTeam.forEach(t => t.lvl = lvl); renderTeam(); };
       /* ★ 我方/对方各自区域的「📋 我的队伍」导入按钮 + 编辑目标切换（网格点选添加方向） */
       const syncEditBtns = () => {
@@ -15941,7 +15826,9 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
         const teams = TEAM.load();
         if (!teams.length) { toast('还没有保存的队伍，先前往组队页面创建！'); AU.no(); return; }
         const ov = $('#partyOv'); ov.classList.remove('hidden'); ov.innerHTML = '';
-        ov.onclick = e2 => { if (e2.target === ov) { AU.no(); ov.classList.add('hidden'); ov.innerHTML = ''; } };
+        /* ★ 关闭时同时清除背景点击 handler，避免残留拦截后续面板 */
+        const closeOv = () => { ov.onclick = null; ov.classList.add('hidden'); ov.innerHTML = ''; };
+        ov.onclick = e2 => { if (e2.target === ov) { AU.no(); closeOv(); } };
         const box = el('div', 'ovBox panel'); box.style.cssText = 'max-width:560px!important;width:min(560px,94vw);max-height:min(86vh,92%);overflow:auto';
         ov.appendChild(box);
         box.appendChild(el('h3', 'disp', `选择我的队伍（${target === 'player' ? '我方' : '对方'}）`));
@@ -15956,7 +15843,7 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
           c.onclick = () => {
             const cfgs = toCfg(t);
             if (!cfgs.length) { toast('该队伍没有宝可梦'); AU.no(); return; }
-            AU.ok(); ov.classList.add('hidden'); ov.innerHTML = '';
+            AU.ok(); closeOv();
             if (target === 'player') { playerTeam = cfgs; }
             else {
               enemyTeam = cfgs; enemyMode = 'custom'; championName = null;
@@ -15971,7 +15858,7 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
           box.appendChild(c);
         });
         const closeB = el('button', 'btn', '关闭'); closeB.style.cssText = 'width:100%;margin-top:8px';
-        closeB.onclick = () => { AU.no(); ov.classList.add('hidden'); ov.innerHTML = ''; };
+        closeB.onclick = () => { AU.no(); closeOv(); };
         box.appendChild(closeB);
       };
       // 对手模式切换（随机 / 冠军；自定义对手由「✏️ 编辑对方」进入）
@@ -16013,8 +15900,8 @@ ${cfg.s.map((v, i) => `<div class="statRow"><span style="width:30px;font-weight:
         } else enemyTeam = buildChampionTeam(ch, false);
         renderTeam(); render();
       };
-      if (rS) rS.addEventListener('change', switchFreeMode);
-      if (rD) rD.addEventListener('change', switchFreeMode);
+      bindFree(rS, 'change', switchFreeMode);
+      bindFree(rD, 'change', switchFreeMode);
       $('#freeGo').onclick = async () => {
         if (!playerTeam.length) { toast('请先选择我方宝可梦！'); AU.no(); return; }
         const wantDouble = rD ? rD.checked : false;
@@ -17057,9 +16944,19 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
        - fn 返回 false（已达边界）时自动停止连发 */
     function holdBtn(btn, fn) {
       let t = null, iv = null;
-      const stop = () => { if (t) { clearTimeout(t); t = null; } if (iv) { clearTimeout(iv); iv = null; } };
+      /* ★ stop 执行时移除自身 window 监听，避免面板反复重绘累积泄漏 */
+      const stop = () => {
+        if (t) { clearTimeout(t); t = null; }
+        if (iv) { clearTimeout(iv); iv = null; }
+        window.removeEventListener('pointerup', stop);
+        window.removeEventListener('pointercancel', stop);
+        window.removeEventListener('blur', stop);
+      };
       const onDown = e => {
         e.preventDefault();
+        window.addEventListener('pointerup', stop);
+        window.addEventListener('pointercancel', stop);
+        window.addEventListener('blur', stop);
         stop();
         let step = 240;
         const MIN_STEP = 130;
@@ -17072,9 +16969,6 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
         t = setTimeout(() => { iv = setTimeout(tick, step); }, 420);
       };
       btn.addEventListener('pointerdown', onDown);
-      window.addEventListener('pointerup', stop);
-      window.addEventListener('pointercancel', stop);
-      window.addEventListener('blur', stop);
       btn.addEventListener('contextmenu', e => e.preventDefault());
     }
     function openEVAllocation(team) {
@@ -17094,7 +16988,7 @@ ${m.tera ? `<span class="abchip" style="color:#0a7f8f;border-color:#7fd8e0;backg
             const cap = evCap(m), used = evTotal(m), avail = Math.max(0, cap - used);
             const s = el('div', 'slot'); s.appendChild(miniSprite(m.id));
             s.insertAdjacentHTML('beforeend', `<div style="flex:1"><b>${m.vol.illusionName || m.name}</b> <span class="px" style="font-size:8px">Lv${m.lvl}</span>
-          <div style="font-size:11px;color:#666">出场 ${m.battles || 0} 场 · 已分配 ${used}/66 · <b style="color:${avail > 0 ? '#3ecf6c' : '#999'}">可再分配 +${avail}</b></div></div>`);
+          <div style="font-size:11px;color:#666">出场 ${m.battles || 0} 场 · 已分配 ${used}/${cap} · <b style="color:${avail > 0 ? '#3ecf6c' : '#999'}">可再分配 +${avail}</b></div></div>`);
             if (avail > 0) s.onclick = () => { AU.ok(); panel(m); }; else s.style.opacity = '.5';
             box.appendChild(s);
           });
@@ -17850,78 +17744,7 @@ ${GMAXLIST.has(cur.id) ? '<div style="font-weight:900;font-size:13px;margin-bott
         };
         render();
       },
-      /* ============ 招式 / 特性 详情浮层 ============ */
-      /* ★ 对战点数配置（与自由对战同规则：总和≤66，单项≤32；长按连发 + 能力实时预览） */
-      evEditor(m, onDone) {
-        const ov = $('#partyOv'); ov.classList.remove('hidden'); ov.innerHTML = '';
-        ov.onclick = e => { if (e.target === ov) { AU.no(); ov.classList.add('hidden'); ov.innerHTML = ''; } };
-        const box = el('div', 'ovBox panel'); box.style.cssText = 'max-width:560px!important;width:min(560px,94vw);max-height:min(86vh,92%);overflow:auto';
-        ov.appendChild(box);
-        box.appendChild(el('h3', 'disp', `对战点数 · ${m.vol.illusionName || m.name}`));
-        const keys = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
-        const names = ['HP', '攻击', '防御', '特攻', '特防', '速度'];
-        const cols = ['#e07b00', '#e2574c', '#3f8fe0', '#8a63d2', '#4caf7d', '#e0912b'];
-        const draft = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-        Object.keys(m.ev || {}).forEach(k => { draft[k] = m.ev[k] || 0; });
-        const info = el('div', ''); info.style.cssText = 'font-size:12px;color:#888;margin:6px 0';
-        box.appendChild(info);
-        const wrap = el('div', ''); box.appendChild(wrap);
-        const ctrls = {};
-        function refresh() {
-          const used = keys.reduce((a, k) => a + draft[k], 0);
-          const remain = EV_MAX - used;
-          info.textContent = `已分配 ${used}/${EV_MAX} · 剩余 ${remain}`;
-          keys.forEach((k, i) => {
-            const c = ctrls[k];
-            const base = statPreview(m, k, 0, m.nature);
-            const fin = statPreview(m, k, draft[k], m.nature);
-            c.val.value = draft[k];
-            c.name.innerHTML = `${names[i]}${m.nature && m.nature.up === k ? ' <b style="color:#e2574c">↑</b>' : (m.nature && m.nature.down === k ? ' <b style="color:#3f8fe0">↓</b>' : '')}`;
-            c.stat.innerHTML = `基础${base} → <b style="color:${fin > base ? '#3ecf6c' : fin < base ? '#e2574c' : '#666'}">${fin}</b>`;
-            c.minus.disabled = draft[k] <= 0;
-            c.plus.disabled = draft[k] >= EV_STAT || remain <= 0;
-          });
-        }
-        keys.forEach((k, i) => {
-          const r = el('div', ''); r.style.cssText = 'display:flex;align-items:center;gap:8px;margin:5px 0';
-          const name = el('span', ''); name.style.cssText = `width:52px;font-weight:900;color:${cols[i]}`;
-          const minus = el('button', 'btn tiny', '－');
-          const val = el('input'); val.type = 'text'; val.inputMode = 'numeric';
-          val.style.cssText = 'font-size:9px;width:46px;text-align:center;padding:3px 2px;border:2px solid var(--ink);border-radius:6px;background:#fff;font-family:inherit';
-          const plus = el('button', 'btn tiny', '＋');
-          const stat = el('span', ''); stat.style.cssText = 'font-size:11px;color:#666;margin-left:6px';
-          r.appendChild(name); r.appendChild(minus); r.appendChild(val); r.appendChild(plus); r.appendChild(stat);
-          const adj = d => {
-            if (d < 0 && draft[k] > 0) { draft[k]--; AU.cursor(); refresh(); return true; }
-            else if (d > 0) {
-              const used = keys.reduce((a, kk) => a + draft[kk], 0);
-              if (draft[k] < EV_STAT && used < EV_MAX) { draft[k]++; AU.cursor(); refresh(); return true; }
-            }
-            return false;
-          };
-          holdBtn(minus, () => adj(-1)); holdBtn(plus, () => adj(1));
-          val.onchange = () => {
-            const nv = Math.max(0, Math.min(EV_STAT, Math.floor(+val.value) || 0));
-            const rest = keys.reduce((a, kk) => a + (kk === k ? 0 : draft[kk]), 0);
-            draft[k] = Math.max(0, Math.min(nv, EV_MAX - rest));
-            AU.cursor(); refresh();
-          };
-          wrap.appendChild(r); ctrls[k] = { name, minus, val, plus, stat };
-        });
-        refresh();
-        const btnRow = el('div', ''); btnRow.style.cssText = 'display:flex;gap:10px;margin-top:12px';
-        const ok = el('button', 'btn red', '确认分配');
-        ok.onclick = () => {
-          m.ev = { ...draft };
-          m.recalc(); if (m.hp > m.maxhp) m.hp = m.maxhp;
-          AU.ok(); ov.classList.add('hidden'); ov.innerHTML = '';
-          if (onDone) onDone();
-        };
-        const cancel = el('button', 'btn', '取消');
-        cancel.onclick = () => { AU.no(); ov.classList.add('hidden'); ov.innerHTML = ''; };
-        btnRow.appendChild(ok); btnRow.appendChild(cancel);
-        box.appendChild(btnRow);
-      },
+      /* ============ 招式 详情浮层 ============ */
       showDetail(kind, key) {
         const ov = $('#partyOv'); ov.classList.remove('hidden'); ov.innerHTML = '';
         ov.onclick = e => { if (e.target === ov) { AU.no(); ov.classList.add('hidden'); } };
@@ -17946,13 +17769,7 @@ ${GMAXLIST.has(cur.id) ? '<div style="font-weight:900;font-size:13px;margin-bott
 </div>
 ${desc ? `<div style="font-size:13px;line-height:1.9;color:#444;font-weight:700;border-top:2px dashed #d8cfb4;padding-top:10px">📖 ${desc}</div>` : ''}
 <div style="text-align:right;margin-top:14px"><button class="btn small" id="dClose">关闭</button></div>`;
-        } else if (kind === 'ab') {
-          const ab = AB[key];
-          html = `
-<h3 class="disp">${ab ? ab.n : key}</h3>
-<div style="font-size:13px;line-height:1.9;color:#444;font-weight:700;margin-top:10px;border-top:2px dashed #d8cfb4;padding-top:10px">${ab ? ab.d : '—'}</div>
-<div style="text-align:right;margin-top:14px"><button class="btn small" id="dClose">关闭</button></div>`;
-        }
+        } 
         box.innerHTML = html;
         const dc = box.querySelector('#dClose');
         if (dc) dc.onclick = () => { AU.no(); close(); };
@@ -18099,8 +17916,8 @@ ${desc ? `<div style="font-size:13px;line-height:1.9;color:#444;font-weight:700;
           const same = pool.filter(s => s.t.includes(megaType));
           if (same.length >= 2) {
             const t1 = pick(same), t2 = pick(same.filter(s => s.id !== t1.id));
-            if (!used.has(t1.id)) push(t1.id, FAC.build(t1, lvl, round));
-            if (!used.has(t2.id)) push(t2.id, FAC.build(t2, lvl, round));
+            if (!used.has(t1.id)) push(t1.id, dbl ? FAC.buildDouble(t1, lvl, round) : FAC.build(t1, lvl, round));
+            if (!used.has(t2.id)) push(t2.id, dbl ? FAC.buildDouble(t2, lvl, round) : FAC.build(t2, lvl, round));
           }
         }
         /* 补位到 6 只 */
@@ -18117,7 +17934,9 @@ ${desc ? `<div style="font-size:13px;line-height:1.9;color:#444;font-weight:700;
           let s = bst(m.sp) / 15;
           (myTeam || []).forEach(f => {
             if (!f) return;
-            f.types.forEach(t => { const e = effMult(t, m.types); if (e >= 2) s += 2.2; else if (e === 0) s -= 1.2; });
+            /* ★ 第一层:我方f的招式对候选m的克制——m被克制应扣分,抵抗应加分 */
+            f.types.forEach(t => { const e = effMult(t, m.types); if (e >= 2) s -= 2.2; else if (e === 0) s += 1.2; });
+            /* 第二层:m的招式对我方f的克制——m克制我方应加分,被我方抵抗应扣分 */
             m.types.forEach(t => { const e = effMult(t, f.types); if (e >= 2) s += 3; else if (e === 0) s -= 2; });
           });
           return s;
@@ -18227,14 +18046,13 @@ ${desc ? `<div style="font-size:13px;line-height:1.9;color:#444;font-weight:700;
         }
         /* 队伍区 */
         const area = $('#towerTeamArea');
-        if (GM.tower._blockReason) {
-          area.innerHTML = `<div style="padding:10px;border:2px dashed #e3350d;border-radius:10px;font-size:12px;color:#e3350d;font-weight:900;margin-bottom:8px">⚠ 当前所选队伍不适用于对战塔：<br>${GM.tower._blockReason}<br><span style="color:#888;font-weight:700">请在下方重新选择其他队伍</span></div>`;
-        }
+        /* ★ 警告条与队伍选择列表合并渲染（避免被后续 innerHTML 覆盖） */
+        const warnHtml = GM.tower._blockReason ? `<div style="padding:10px;border:2px dashed #e3350d;border-radius:10px;font-size:12px;color:#e3350d;font-weight:900;margin-bottom:8px">⚠ 当前所选队伍不适用于对战塔：<br>${GM.tower._blockReason}<br><span style="color:#888;font-weight:700">请在下方重新选择其他队伍</span></div>` : '';
         if (!hasParty) {
           if (!teams.length) {
-            area.innerHTML = '<div style="color:#999;font-size:13px;text-align:center;padding:10px">还没有保存的队伍，先前往组队页面创建吧</div>';
+            area.innerHTML = warnHtml + '<div style="color:#999;font-size:13px;text-align:center;padding:10px">还没有保存的队伍，先前往组队页面创建吧</div>';
           } else {
-            area.innerHTML = '<div style="font-size:12px;color:#888;font-weight:700;margin-bottom:6px">选择一支队伍提交（点击卡片）：</div>';
+            area.innerHTML = warnHtml + '<div style="font-size:12px;color:#888;font-weight:700;margin-bottom:6px">选择一支队伍提交（点击卡片）：</div>';
             teams.forEach((t, i) => {
               const mons = (t.mons || []).filter(Boolean);
         const reasons = TEAM.towerCheck(t.mons, GM.tower.mode);
