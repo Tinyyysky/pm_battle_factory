@@ -1632,6 +1632,7 @@ const TYP = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 
       glaciate: 'enemy-all', diamondstorm: 'enemy-all', terastarstorm: 'enemy-all', makeitrain: 'enemy-all',
       coreenforcer: 'enemy-all', astralbarrage: 'enemy-all', glaciallance: 'enemy-all', dragonenergy: 'enemy-all',
       clangoroussoulblaze: 'enemy-all', maxmv: 'any', matchagotcha: 'enemy-all',
+      starburst: 'enemy-all',   /* ★ 星爆（霓维斯专属）：妖精群体招式 */
       /* ★ 千箭齐发：攻击敌方全体（可命中飞行/浮游） */
       thousandarrows: 'enemy-all',
       abyssalflame: 'enemy-all',
@@ -1683,6 +1684,7 @@ const TYP = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 
     /* ---- 特性 ---- */
     const AB = {};
     function A(k, n, d) { AB[k] = { k, n, d }; }
+    A('mindshadow', '念神纵影', '超能属性招式威力提升50%，受到幽灵属性招式伤害降低50%');   // ★ 霓维斯起源形态专属特性
     A('overgrow', '茂盛', 'HP低时草属性招式威力提高'); A('blaze', '猛火', 'HP低时火属性招式威力提高'); A('torrent', '激流', 'HP低时水属性招式威力提高');
     A('chlorophyll', '叶绿素', '晴天时速度翻倍'); A('swiftswim', '悠游自如', '雨天时速度翻倍'); A('sandrush', '拨沙', '沙暴时速度翻倍');
     A('solarpower', '太阳之力', '晴天时特攻×1.5，每回合损失HP'); A('sandforce', '沙之力', '沙暴时岩/地/钢招式×1.3');
@@ -2085,6 +2087,7 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
     M('matchagotcha','刷刷茶炮','grass','S',80,90,15,{drain:50,sec:{st:'burn',ch:20}});
     /* ★ 原创宝可梦专属招式 */
     M('abyssalflame','深渊烈火','dark','S',40,100,5,{abyssalFlame:1});
+    M('starburst','星爆','fairy','S',110,100,5,{starburst:1});   // ★ 霓维斯专属：妖精群体招式，精神场地下威力×1.3
     M('syrupbomb','糖浆炸弹','grass','S',60,85,10,{syrupbomb:1});
     M('ivy cudgel','棘藤棒','grass','P',100,100,10,{ct:1});
     M('electroshot','电光束','electric','S',130,100,10,{charge:1});
@@ -2109,6 +2112,7 @@ A('arenatrap', '沙穴', '对手无法逃走或交换');
     /* ---- 道具 ---- */
     const IT = {};
     function I(k, n, d, t) { IT[k] = { k, n, d, t }; }
+    I('nebulaorb', '星核宝珠', '霓维斯携带时变为起源形态，龙与妖精招式威力提升20%', 'legend');
     I('leftovers', '吃剩的东西', '每回合回复1/16HP'); I('blacksludge', '黑色污泥', '毒属性每回合回复1/16，其他受损');
     I('lifeorb', '生命宝珠', '伤害×1.3，每次攻击损失HP'); I('choiceband', '讲究头带', '攻击×1.5，只能使用同一招式');
     I('choicespecs', '讲究眼镜', '特攻×1.5，只能使用同一招式'); I('choicescarf', '讲究围巾', '速度×1.5，只能使用同一招式');
@@ -3296,6 +3300,8 @@ const SP = [];
     S(10428,'米立龙(平挺)','dragon/water','68/50/60/120/95/82','commander/stormdrain',['dragonpulse','hydropump','icebeam','calmmind','recover']);
     /* ==================== 原创宝可梦（oc 标记；默认在图鉴/自由对战隐藏，设置开关后显示，工厂对手可携带） ==================== */
     S(90001, '熔晶巨人', 'fire/dark', '110/60/105/125/68/47', 'rekindle/abysseye/solarpower', ['abyssalflame', 'flamethrower', 'overheat', 'heatwave', 'darkpulse', 'shadowball', 'solarbeam', 'ancientpower', 'willowisp', 'nastyplot', 'helpinghand', 'yawn', 'partingshot'], { oc: 1 });
+    /* ★ 霓维斯：宇宙碰撞孕育的传说宝可梦，掌管平行宇宙入口，吸收宇宙间影能量维持平衡（剧情模式核心角色） */
+    S(90002, '霓维斯', 'dragon/fairy', '110/85/104/180/102/98', 'pressure/telepathy', ['starburst', 'dracometeor', 'moonblast', 'psychic', 'earthpower', 'calmmind', 'recover', 'thunderbolt', 'shadowball', 'dazzlinggleam', 'aurasphere', 'expandingforce'], { oc: 1, leg: 1 });
     S(981,'奇麒麟','normal/psychic','120/90/70/110/70/60','armortail/cudchew',['psychic','hypervoice','shadowball','thunderbolt','calmmind','agility','twinbeam','trickroom','helpinghand','expandingforce']);
     S(982,'土龙节节','normal','125/100/80/85/75/55','serenegrace/runaway/rattled',['hyperdrill','bodyslam','earthquake','rockslide','thunderwave','roost','stealthrock']);
     S(985,'吼叫尾','fairy/psychic','115/65/99/65/115/111','protosynthesis/protosynthesis',['moonblast','psychic','thunderbolt','calmmind','dazzlinggleam','perishsong','expandingforce'],{leg:1});
@@ -3515,6 +3521,7 @@ const SP = [];
 'use strict';
 const W = {
   90001: 800,
+  90002: 320,   // ★ 霓维斯：宇宙碰撞孕育，影能量凝聚的星云之躯
   1: 6.9,
   2: 13,
   3: 100,
@@ -5411,6 +5418,8 @@ const MEGA = {
       889: { f: 10189, t: 'fighting/steel', s: [92, 120, 140, 80, 140, 128], a: 'dauntlessshield', name: '藏玛然特(盾之王)', tag: '盾之王', item: 'rustedshield', stone: '腐朽之盾', formTag: '盾之王形态' },
       483: { f: 10245, t: 'steel/dragon', s: [100, 120, 100, 150, 120, 90], a: 'pressure', name: '帝牙卢卡(起源形态)', tag: '起源形态', item: 'adamantorb', stone: '金刚宝珠', formTag: '起源形态' },
       484: { f: 10246, t: 'water/dragon', s: [90, 120, 120, 150, 100, 100], a: 'pressure', name: '帕路奇亚(起源形态)', tag: '起源形态', item: 'lustrousorb', stone: '白玉宝珠', formTag: '起源形态' },
+      /* ★ 霓维斯起源形态：携带星核宝珠时切换（种族/特性/名称在 recalc 中联动） */
+      90002: { f: 91002, t: 'dragon/fairy', s: [110, 60, 123, 197, 160, 30], a: 'innerfocus', name: '霓维斯(起源)', tag: '起源形态', item: 'nebulaorb', stone: '星核宝珠', formTag: '起源形态' },
     };
     /* ★ 地区形态映射：基形态ID → 地区形态ID列表 */
     const REGIONAL_FORMS = {
@@ -5714,6 +5723,8 @@ return ev;
         /* ★ 帝牙卢卡/帕路奇亚：携带专属宝珠时切换为起源形态（物防特防互换） */
         if (this.id === 483 && this.item === 'adamantorb') b = [100, 120, 100, 150, 120, 90];
         if (this.id === 484 && this.item === 'lustrousorb') b = [90, 120, 120, 150, 100, 100];
+        /* ★ 霓维斯：携带星核宝珠时切换为起源形态种族值 */
+        if (this.id === 90002 && this.item === 'nebulaorb') b = [110, 60, 123, 197, 160, 30];
         const iv = this.iv ?? 25, ev = this.ev || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
         const c = bs => Math.floor((2 * bs + iv) * this.lvl / 100) + 5;
         let mhp = Math.floor((2 * b[0] + iv) * this.lvl / 100) + this.lvl + 10 + (ev.hp || 0);
@@ -5753,6 +5764,16 @@ return ev;
         /* ★ 帝牙卢卡/帕路奇亚：携带专属宝珠时切换为起源形态名称 */
         if (this.id === 483) { this.name = this.item === 'adamantorb' ? '帝牙卢卡(起源形态)' : '帝牙卢卡'; }
         if (this.id === 484) { this.name = this.item === 'lustrousorb' ? '帕路奇亚(起源形态)' : '帕路奇亚'; }
+        /* ★ 霓维斯：携带星核宝珠时切换为起源形态（特性映射：压迫感→精神力，心灵感应→念神纵影） */
+        if (this.id === 90002) {
+          if (this.item === 'nebulaorb') {
+            this.ability = this.baseAbility === 'telepathy' ? 'mindshadow' : 'innerfocus';
+            this.name = '霓维斯(起源)';
+          } else {
+            this.ability = this.baseAbility;
+            this.name = '霓维斯';
+          }
+        }
       }
       hpPct() { return this.hp / this.maxhp; }
       /* ★ 战斗记录敌我标记：敌方名字带「敌方的」前缀（含幻觉伪装名），我方保持原名 */
@@ -8393,7 +8414,7 @@ class Battle {
         this.aiLevel = o.ai || 1; this.onEnd = o.onEnd; this.onWildFlee = o.onWildFlee;
         this.pi = 0; this.ei = 0; this.turn = 0; this.over = false; this.result = null;
         this.wx = null; this.wxT = 0; this.trickT = 0; this.terrain = null; this.terrainT = 0;
-        this.haz = { p: { sr: 0, spikes: 0, tspikes: 0 }, e: { sr: 0, spikes: 0, tspikes: 0 } };
+        this.haz = { p: { sr: 0, spikes: 0, tspikes: 0, stickyweb: 0 }, e: { sr: 0, spikes: 0, tspikes: 0, stickyweb: 0 } };
         this.gmaxDot = null;
         this.auroraveil = { p: 0, e: 0 };   // 极光幕（超极巨极光旋律）
         this.tailwind = { p: 0, e: 0 };     // 顺风：单方场地状态，存在时该方速度×2
@@ -8960,6 +8981,7 @@ class Battle {
             BUI.refresh(this);
           } else {
             m.tera = true;
+            if (!m.vol.stellarUsed) m.vol.stellarUsed = {};   // ★ 兜底初始化,避免星晶STAB访问未定义
             await say(`${m.logName} 的太晶变形发动了！`);
           }
         }
@@ -9534,7 +9556,7 @@ class Battle {
             else if (mv.k === 'ivy cudgel') { const maskTypes = { wellspringmask: 'water', hearthflamemask: 'fire', cornerstonemask: 'rock' }; t = maskTypes[mon.item] || t; }
             else if (mv.k === 'technoblast' && DRIVE_TYPE[mon.item]) t = DRIVE_TYPE[mon.item];
             else if (mv.k === 'multiattack' && MEMORYDISC[mon.item]) t = MEMORYDISC[mon.item];
-            else if (mv.weatherball && this.wx) t = { sun: 'fire', rain: 'water', sand: 'rock', hail: 'ice' }[this.wx];
+            else if (mv.weatherball && this.wx) t = { sun: 'fire', rain: 'water', sand: 'rock', hail: 'ice', desolate: 'fire', primordial: 'water', delta: 'normal' }[this.wx] || 'normal';
             else if (mv.revelation) t = mon.types[0];
             if (mon.has('liquidvoice') && mv.sound && t !== 'water') t = 'water';
             if (t === 'normal' && mv.c !== 'X') {
@@ -9855,14 +9877,16 @@ class Battle {
           const _danceMvKey = (a.move && typeof a.move === 'object' ? a.move.k : a.move);
           await this.doMove(a.side, a.mon, a.move, a);
           if (this.over) { this.commitAIThinking(); return; }
-          /* ★ 舞者：使出舞蹈招式后，对手若有舞者则立即用相同招式 */
+          /* ★ 舞者：使出舞蹈招式后，场上其他携带舞者的宝可梦（敌方全场+队友）用相同招式
+             （正作支持连锁，此处简化为单层触发；dancerUsed 防本回合重复触发） */
           if (_danceMvKey && MV[_danceMvKey] && MV[_danceMvKey].dance) {
-            const foe = this.foeOf(a.mon);
-            if (foe && foe.alive() && foe.has('dancer') && !foe.vol.dancerUsed && !this.over && foe !== a.mon) {
+            const dancers = [...this.foesOf(a.mon), ...this.alliesOf(a.mon)].filter(x => x && x.alive() && x.has('dancer') && !x.vol.dancerUsed && x !== a.mon);
+            for (const foe of dancers) {
               foe.vol.dancerUsed = true;
               this.abBanner(foe);
               await say(`${foe.logName} 的舞者发动了！`);
               await this.doMove(this.sideOf(foe), foe, { k: _danceMvKey }, { side: this.sideOf(foe), mon: foe, move: { k: _danceMvKey } });
+              if (this.over) break;
             }
           }
         }
@@ -10742,6 +10766,15 @@ class Battle {
           const ts = this.foeSide(side);
           if (this.haz[ts].spikes < 3) { this.haz[ts].spikes++; await say(`${mon.logName} 的秘剑·千重涛撒下了撒菱！`); }
         }
+        /* ★ 高速旋转/晶光转转：清除己方场地的隐形岩/撒菱/毒菱/黏黏网（本回合黏黏网不再生效） */
+        if (mv.rapidspin && dmg > 0) {
+          const h = this.haz[side];
+          if (h.sr || h.spikes || h.tspikes || h.stickyweb) {
+            h.sr = 0; h.spikes = 0; h.tspikes = 0; h.stickyweb = 0;
+            await say(`${mon.logName} 用高速旋转清除了场地上的陷阱！`);
+          }
+          mon.vol.rapidSpinUsed = true;
+        }
         /* ★ 千波激荡：命中后困住对手，无法替换宝可梦 */
         if (mv.trap && dmg > 0 && foe.hp > 0 && !foe.vol.gmaxTrap) {
           foe.vol.gmaxTrap = true;
@@ -10827,8 +10860,10 @@ class Battle {
           return { dmg: 0 };
         }
         if (dmg >= foe.hp) {
-          if (foe.item === 'focussash' && foe.hp === foe.maxhp) { dmg = foe.hp - 1; await say(`${foe.logName} 靠气势腰带撑住了！`); }
-          else if (foe.has('sturdy') && foe.hp === foe.maxhp && !mv.ignAb) { dmg = foe.hp - 1; this.abBanner(foe); await say(`${foe.logName} 靠结实撑住了！`); }
+          /* ★ 气势腰带：一次性道具，触发后消耗（正作同样消耗） */
+          if (foe.item === 'focussash' && foe.hp === foe.maxhp) { dmg = foe.hp - 1; foe.item = null; await say(`${foe.logName} 靠气势腰带撑住了！气势腰带破碎了！`); }
+          /* ★ 结实：每场战斗仅一次（跨换人保留标记） */
+          else if (foe.has('sturdy') && foe.hp === foe.maxhp && !mv.ignAb && !foe._sturdyUsed) { dmg = foe.hp - 1; foe._sturdyUsed = true; this.abBanner(foe); await say(`${foe.logName} 靠结实撑住了！`); }
         }
         // 动画 + ★属性攻击特效（与受击动画同步）
         const tgtSpr = BUI.sprEl(tgtSide, foe._slot || 0);
@@ -10847,7 +10882,7 @@ class Battle {
         /* ★ 深渊烈火（原创）：命中后使目标陷入烈火状态（记录使用者；使用者下场后解除） */
         if (mv.abyssalFlame && foe.hp > 0 && (!subBlocked || foe.vol.substitute <= 0)) {
           foe.vol.abyssalFire = mon;
-          await say(`${foe.logName} 被深渊烈火困住了！使用变化类技能会损失HP！`);
+          await say(`${foe.logName} 被深渊烈火困住了！使用攻击类技能会损失HP！`);
         }
         /* ★ 碎裂铠甲：受到物理攻击时防御-1、速度+2 */
         if (dmg > 0 && mv.c === 'P' && foe.has('weakarmor')  && !mon.has('moldbreaker') && !mv.ignAb) {
@@ -11147,7 +11182,7 @@ class Battle {
           else if (f.hazard === 'steelsr') { const ts = this.foeSide(side); if (!this.haz[ts].sr) { this.haz[ts].sr = 'steel'; await say('钢属性的隐形岩散落在对方场地上！'); } }
           /* ★ 超极巨旋风袭卷：清除双方场地陷阱和光墙 */
           if (f.clearscreens) { this.auroraveil = { p: 0, e: 0 }; await say('所有的光墙和极光幕被吹散了！'); }
-          if (f.clearhaz) { this.haz = { p: { sr: 0, spikes: 0, tspikes: 0 }, e: { sr: 0, spikes: 0, tspikes: 0 } }; await say('所有的场地陷阱被吹散了！'); }
+          if (f.clearhaz) { this.haz = { p: { sr: 0, spikes: 0, tspikes: 0, stickyweb: 0 }, e: { sr: 0, spikes: 0, tspikes: 0, stickyweb: 0 } }; await say('所有的场地陷阱被吹散了！'); }
           /* ★ 超极巨万雷轰顶/热情拥抱/天降雷嗔/异毒电场/睡魔降临/淘金潮/臭气冲天：状态类 */
           if (f.sec) {
             for (const f2 of this.foesOf(mon)) {
@@ -11433,6 +11468,8 @@ class Battle {
           if (this.terrain === 'grassy' && mv.t === 'grass' && this.grounded(mon)) dmg = Math.floor(dmg * 1.3);
           if (this.terrain === 'grassy' && mv.k === 'earthquake') dmg = Math.floor(dmg * 0.5);   // ★ 青草场地：地震伤害减半（不限攻击者是否接地；其他地面技能不受影响）
           if (this.terrain === 'psychic' && mv.t === 'psychic' && this.grounded(mon)) dmg = Math.floor(dmg * 1.3);
+          /* ★ 星爆（霓维斯专属）：精神场地下威力×1.3 */
+          if (this.terrain === 'psychic' && mv.starburst && this.grounded(mon)) dmg = Math.floor(dmg * 1.3);
           if (this.terrain === 'misty' && mv.t === 'dragon' && this.grounded(foe)) dmg = Math.floor(dmg * .5);
         }
         // 光环
@@ -11492,6 +11529,8 @@ class Battle {
         if (mon.has('dragonize') && mv.t === 'dragon' && MV[mv.k]?.t === 'normal') dmg = Math.floor(dmg * 1.2);
         /* ★ 火焰鬃毛：火属性招式常驻×1.5 */
         if (mon.has('firemane') && mv.t === 'fire') dmg = Math.floor(dmg * 1.5);
+        /* ★ 念神纵影（霓维斯起源形态）：超能属性招式威力×1.5 */
+        if (mon.has('mindshadow') && mv.t === 'psychic') dmg = Math.floor(dmg * 1.5);
         /* ★ 超级日光：被视为晴天，火系×1.5，水系×0.5 */
         if (mon.has('megasol')) {
           if (mv.t === 'fire') dmg = Math.floor(dmg * 1.5);
@@ -11541,6 +11580,8 @@ class Battle {
         if (monItem === 'adamantorb' && mon.id === 483 && (mv.t === 'dragon' || mv.t === 'steel')) dmg = Math.floor(dmg * 1.2);
         if (monItem === 'lustrousorb' && mon.id === 484 && (mv.t === 'dragon' || mv.t === 'water')) dmg = Math.floor(dmg * 1.2);
         if (monItem === 'griseousorb' && mon.id === 487 && (mv.t === 'dragon' || mv.t === 'ghost')) dmg = Math.floor(dmg * 1.2);
+        /* ★ 星核宝珠（霓维斯起源形态道具）：龙与妖精招式威力×1.2 */
+        if (monItem === 'nebulaorb' && mon.id === 90002 && (mv.t === 'dragon' || mv.t === 'fairy')) dmg = Math.floor(dmg * 1.2);
         /* ★ 石板加成：对应属性招式×1.2（传说石板不加成，仅改变制裁光砾属性） */
         const pt = PLATES[monItem];
         if (pt && pt !== 'legend' && mv.t === pt) dmg = Math.floor(dmg * 1.2);
@@ -11566,6 +11607,8 @@ class Battle {
         if (!mb && foe.has('prismarmor') && eff > 1) dmg = Math.floor(dmg * .75);
         if (!mb && foe.has('thickfat') && (mv.t === 'fire' || mv.t === 'ice')) dmg = Math.floor(dmg * .5);
         if (!mb && foe.has('heatproof') && mv.t === 'fire') dmg = Math.floor(dmg * .5);
+        /* ★ 念神纵影（霓维斯起源形态）：受到幽灵属性招式伤害减半 */
+        if (!mb && foe.has('mindshadow') && mv.t === 'ghost') dmg = Math.floor(dmg * .5);
         /* ★ 水泡：火属性伤害减半 */
         if (!mb && foe.has('waterbubble') && mv.t === 'fire') dmg = Math.floor(dmg * .5);
         /* ★ 友情防守：同伴受到的伤害减少25% */
@@ -12083,12 +12126,14 @@ class Battle {
           mon.vol.laserFocus = true;
           await say(`${mon.logName} 集中精神，下回合必定会心一击！`); return;
         }
-        /* ★ 号令：让队友立即再次使用上回合的招式 */
+        /* ★ 号令：让队友立即再次使用上回合的招式（正作同样立即行动；每回合限一次） */
         if (mv.instruct) {
           const ally = foe;
           if (!ally || ally.fainted) { await say('没有目标！'); return; }
+          if (ally.vol.instructedThisTurn) { await say('对方已经接受过号令了！'); return; }
           const last = ally.vol.lastMove;
           if (!last || !ally.moves.some(x => x.k === last)) { await say('对方没有可以再次使用的招式…'); return; }
+          ally.vol.instructedThisTurn = true;
           await say(`${mon.logName} 号令${ally.logName}再次使用${MV[last]?.n || last}！`);
           await this.doMove(side, ally, { k: last }, { side, mon: ally, move: { k: last } });
           return;
@@ -12211,8 +12256,9 @@ class Battle {
           return;
         }
         if (mv.splash) { await say('什么也没有发生…'); return; }
-        /* ★ 腹鼓：损失1/2最大HP，攻击提升至上限（正作+12级，本作能力等级上限±6） */
+        /* ★ 腹鼓：损失1/2最大HP，攻击提升至上限（正作+12级，本作能力等级上限±6；HP≤1/2时无法使用） */
         if (mv.bellydrum) {
+          if (mon.hpPct() <= 0.5) { await say(`${mon.logName} 的HP不足以使用腹鼓！`); return; }
           const cost = Math.max(1, Math.floor(mon.maxhp / 2));
           mon.hp = Math.max(0, mon.hp - cost);
           await say(`${mon.logName} 用HP换取了力量，损失了${cost}点HP！`);
@@ -12742,19 +12788,6 @@ class Battle {
               await this.maybeSymbiosis(m);
             }
           }
-          /* ★ 反刍：食用树果后，下回合结束再食用一次 */
-          if (m.has('cudchew') && m.vol.cudChewPending && !m.item && m.hp > 0) {
-            const berry = m.vol.cudChewItem || 'sitrus';
-            m.item = berry;
-            m.vol.cudChewPending = false;
-            if (berry === 'sitrus') {
-              const h = Math.floor(m.maxhp / 4);
-              m.hp = Math.min(m.maxhp, m.hp + h);
-              m.item = null;
-              await say(`${m.logName} 的反刍发动了！再次食用了文柚果，回复了HP！`);
-              await this.maybeSymbiosis(m);
-            }
-          }
           // 青草场地回复（★ HP已满时不回复）
           if (this.terrain === 'grassy' && this.grounded(m) && m.hp > 0 && m.hp < m.maxhp) { const h = Math.floor(B / 16); m.hp = Math.min(m.maxhp, m.hp + h); await say(`${m.logName} 在青草场地上回复了HP！`); this.addLog(`↳ ${m.logName} 青草场地回复 +${h} HP（剩余 ${Math.round(m.hp / m.maxhp * 100)}%）`); }
           /* ★ 水流环：每回合回复1/16最大HP */
@@ -12942,8 +12975,8 @@ class Battle {
               continue;
             }
           }
-          // ★ 达摩模式
-          if (m.has('zenmode') && !m.fainted) {
+          // ★ 达摩模式（已真 Mega 时不切换，避免覆盖 Mega 形态）
+          if (m.has('zenmode') && !m.fainted && !(m.mega && m.mega.stone)) {
             if (m.id === 555 || m.id === 20555) {
               if (m.hpPct() <= 0.5 && !m.vol.zenMode) {
                 m.vol.zenMode = true;
@@ -12968,7 +13001,7 @@ class Battle {
             }
           }
           /* ★ 群聚变形（基格尔德）：HP≤50%时变为完全体 */
-          if (m.has('powerconstruct') && !m.fainted && !m.vol.completeForm) {
+          if (m.has('powerconstruct') && !m.fainted && !m.vol.completeForm && !(m.mega && m.mega.stone)) {
             if (m.hpPct() <= 0.5) {
               m.vol.completeForm = true;
               const baseHp = m.id === 10340 ? 54 : 108;
@@ -13304,7 +13337,18 @@ class Battle {
         if (!txt) return null;
         const m = txt.match(/\{[\s\S]*\}/);
         if (!m) return null;
-        try { return JSON.parse(m[0]); } catch (e) { return null; }
+        /* ★ 容错解析：剥离 ```json 围栏、替换 True/False/None、去尾逗号后重试，提升真实AI命中率 */
+        let raw = m[0];
+        const attempts = [
+          raw,
+          raw.replace(/```json/gi, '').replace(/```/g, ''),
+          raw.replace(/True/g, 'true').replace(/False/g, 'false').replace(/None/g, 'null'),
+          raw.replace(/,\s*([}\]])/g, '$1'),
+        ];
+        for (const a of attempts) {
+          try { return JSON.parse(a); } catch (e) { /* 尝试下一候选 */ }
+        }
+        return null;
       }
       /* ★ 校验API返回的招式与目标，生成合法行动；目标缺失/方向错误自动兜底修正 */
       realAIAct(m, slot, obj) {
