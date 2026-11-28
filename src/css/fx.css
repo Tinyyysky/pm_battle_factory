@@ -1,0 +1,1610 @@
+    /* ============ 天气 & 场地氛围 ============ */
+    #atmo {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden
+    }
+
+    #atmo>div {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .8s
+    }
+
+    /* --- 戏法空间（奇异紫蓝棋盘结界） --- */
+    #bscene.tr-trick::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 52%, rgba(168, 85, 247, .24), rgba(79, 70, 229, .14) 55%, transparent 82%),
+        repeating-linear-gradient(45deg, rgba(192, 132, 252, .12) 0 14px, transparent 14px 28px),
+        repeating-linear-gradient(-45deg, rgba(129, 140, 248, .12) 0 14px, transparent 14px 28px);
+      animation: trickPulse 3.6s ease-in-out infinite
+    }
+
+    @keyframes trickPulse {
+      0%, 100% { opacity: .68; transform: scale(1) }
+      50% { opacity: 1; transform: scale(1.02) }
+    }
+
+    /* --- 天空底色随天气切换（渐变淡入淡出：伪元素覆盖层） --- */
+    #bscene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .8s
+    }
+
+    #bscene.wx-sun::before {
+      background: linear-gradient(180deg, #5ec0ff 0%, #cdefff 42%, #b8e0a0 43%, #7cc47f 68%, #57a866 100%);
+      opacity: 1
+    }
+
+    #bscene.wx-rain::before {
+      background: linear-gradient(180deg, #37466b 0%, #66799e 42%, #6f9a7c 43%, #4a7a5e 68%, #335c47 100%);
+      opacity: 1
+    }
+
+    #bscene.wx-sand::before {
+      background: linear-gradient(180deg, #c09552 0%, #e0c088 42%, #b8a070 43%, #8f7a50 68%, #6a5838 100%);
+      opacity: 1
+    }
+
+    #bscene.wx-hail::before {
+      background: linear-gradient(180deg, #93aecf 0%, #dceaf8 42%, #c4d6cd 43%, #96aca4 68%, #74908b 100%);
+      opacity: 1
+    }
+
+    /* --- 太阳状态 --- */
+    #bscene .bsun {
+      transition: opacity .8s, filter .8s, box-shadow .8s
+    }
+
+    #bscene.wx-sun .bsun {
+      box-shadow: 0 0 90px 34px rgba(255, 224, 110, .9)
+    }
+
+    #bscene.wx-rain .bsun,
+    #bscene.wx-sand .bsun {
+      opacity: .12;
+      filter: grayscale(.7)
+    }
+
+    #bscene.wx-hail .bsun {
+      background: radial-gradient(circle at 35% 35%, #fff, #dceaff 60%, #a8c8e8);
+      box-shadow: 0 0 50px 14px rgba(220, 235, 255, .6)
+    }
+
+    #bscene.wx-rain .bcloud {
+      background: rgba(84, 94, 116, .9)
+    }
+
+    #bscene.wx-rain .bcloud::before {
+      background: rgba(84, 94, 116, .9)
+    }
+
+    /* --- 晴天光轮（固定在左上角太阳处，不旋转，完整显示） --- */
+    .atmo-sunray {
+      transform-origin: 12% 10%;
+      background: radial-gradient(circle at 12% 10%, rgba(255, 242, 170, .5), transparent 40%),
+        repeating-conic-gradient(from 0deg at 12% 10%, rgba(255, 236, 150, .14) 0deg 5deg, transparent 5deg 14deg)
+    }
+
+    #bscene.wx-sun .atmo-sunray {
+      opacity: 1
+    }
+
+    /* --- 飞雪 --- */
+    .atmo-snow {
+      background-image:
+        radial-gradient(3px 3px at 20% 10%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 60% 30%, #eaf6ff 50%, transparent 51%),
+        radial-gradient(3px 3px at 82% 58%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 35% 76%, #eaf6ff 50%, transparent 51%),
+        radial-gradient(2px 2px at 92% 16%, #fff 50%, transparent 51%);
+      background-size: 260px 260px
+    }
+
+    #bscene.wx-hail .atmo-snow {
+      opacity: .85;
+      animation: snowFall 5.5s linear infinite
+    }
+
+    @keyframes snowFall {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: -42px 260px
+      }
+    }
+
+    /* --- 沙暴：大量巨大的黄色沙尘在全场从右往左冲刺（无缝平铺，无条纹） --- */
+    .atmo-sand {
+      background-image:
+        linear-gradient(180deg, rgba(214, 178, 110, .22), rgba(178, 138, 78, .36)),
+        radial-gradient(5px 5px at 9% 18%, rgba(240, 210, 140, .95), transparent 70%),
+        radial-gradient(4px 4px at 26% 44%, rgba(230, 195, 120, .85), transparent 70%),
+        radial-gradient(6px 5px at 47% 22%, rgba(245, 218, 150, .9), transparent 70%),
+        radial-gradient(5px 5px at 66% 52%, rgba(225, 190, 115, .8), transparent 70%),
+        radial-gradient(4px 4px at 84% 30%, rgba(240, 210, 140, .85), transparent 70%),
+        radial-gradient(6px 6px at 38% 68%, rgba(230, 198, 128, .9), transparent 70%),
+        radial-gradient(5px 4px at 58% 84%, rgba(245, 218, 150, .85), transparent 70%),
+        radial-gradient(4px 4px at 76% 74%, rgba(220, 185, 110, .8), transparent 70%),
+        radial-gradient(6px 5px at 18% 78%, rgba(235, 205, 135, .85), transparent 70%),
+        radial-gradient(5px 5px at 92% 60%, rgba(230, 195, 120, .85), transparent 70%),
+        radial-gradient(4px 4px at 12% 58%, rgba(240, 210, 140, .8), transparent 70%),
+        radial-gradient(5px 5px at 72% 12%, rgba(225, 190, 115, .85), transparent 70%),
+        radial-gradient(6px 6px at 50% 40%, rgba(245, 218, 150, .85), transparent 70%),
+        radial-gradient(4px 4px at 30% 88%, rgba(230, 198, 128, .8), transparent 70%);
+      background-size: 200px 200px;
+      background-repeat: repeat;
+      animation: sandDash 1s linear infinite
+    }
+
+    #bscene.wx-sand .atmo-sand {
+      opacity: .95
+    }
+
+    @keyframes sandDash {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: -200px 0
+      }
+    }
+
+    /* --- 德尔塔气流：灰绿神秘湍流天空 --- */
+    #bscene.wx-delta::before {
+      background: linear-gradient(180deg, #24403f 0%, #4a6e64 42%, #6e8f7d 43%, #4a6856 68%, #31493d 100%);
+      opacity: 1
+    }
+
+    /* 太阳被湍流遮蔽：昏暗+模糊+去色 */
+    #bscene.wx-delta .bsun {
+      opacity: .12;
+      filter: grayscale(.85) blur(1.5px)
+    }
+
+    /* 云层染成灰绿色 */
+    #bscene.wx-delta .bcloud {
+      background: rgba(122, 145, 132, .8)
+    }
+
+    #bscene.wx-delta .bcloud::before {
+      background: rgba(122, 145, 132, .8)
+    }
+
+    /* 平台调色：偏灰绿的冷调 */
+    #bscene.wx-delta .plat {
+      filter: brightness(.82) saturate(.55) hue-rotate(45deg)
+    }
+
+    /* --- 第3层：漂浮光尘（被气流卷起的微粒，斜向飘移） --- */
+    .atmo-deltamote {
+      background-image:
+        radial-gradient(2px 2px at 18% 24%, rgba(215, 245, 228, .7) 50%, transparent 51%),
+        radial-gradient(2px 2px at 56% 46%, rgba(195, 230, 212, .55) 50%, transparent 51%),
+        radial-gradient(3px 3px at 82% 30%, rgba(215, 245, 228, .5) 50%, transparent 51%),
+        radial-gradient(2px 2px at 36% 66%, rgba(195, 230, 212, .45) 50%, transparent 51%);
+      background-size: 300px 300px;
+      animation: deltaMote 4.2s linear infinite
+    }
+
+    @keyframes deltaMote {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: -130px 190px
+      }
+    }
+
+    #bscene.wx-delta .atmo-deltamote {
+      opacity: .85
+    }
+
+    /* --- 场地：地面能量光晕 --- */
+    #bscene.tr-electric .atmo-terr {
+      opacity: 1;
+      background: linear-gradient(0deg, rgba(255, 220, 60, .5), rgba(255, 220, 60, .12) 45%, transparent 72%)
+    }
+
+    #bscene.tr-grassy .atmo-terr {
+      opacity: 1;
+      background: linear-gradient(0deg, rgba(90, 225, 120, .5), rgba(90, 225, 120, .12) 45%, transparent 72%)
+    }
+
+    #bscene.tr-psychic .atmo-terr {
+      opacity: 1;
+      background: linear-gradient(0deg, rgba(232, 110, 222, .45), rgba(232, 110, 222, .12) 45%, transparent 72%);
+      animation: psychPulse 2.4s ease-in-out infinite
+    }
+
+    @keyframes psychPulse {
+      50% {
+        opacity: .5
+      }
+    }
+
+    #bscene.tr-misty .atmo-terr {
+      opacity: 1;
+      background: linear-gradient(0deg, rgba(255, 150, 200, .5), rgba(255, 150, 200, .15) 50%, transparent 76%)
+    }
+
+    /* --- 场地：青草光尘（上升） --- */
+    #bscene.tr-grassy .atmo-snow {
+      opacity: .85;
+      filter: hue-rotate(72deg) saturate(2.2);
+      animation: moteRise 4.6s linear infinite
+    }
+
+    @keyframes moteRise {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 34px -260px
+      }
+    }
+
+    /* --- 场地：薄雾漂移 --- */
+    .atmo-mist {
+      filter: blur(7px);
+      background:
+        radial-gradient(42% 30% at 20% 82%, rgba(255, 190, 225, .55), transparent 70%),
+        radial-gradient(36% 26% at 72% 88%, rgba(255, 170, 215, .5), transparent 70%),
+        radial-gradient(46% 30% at 45% 76%, rgba(255, 205, 232, .45), transparent 70%)
+    }
+
+    #bscene.tr-misty .atmo-mist {
+      opacity: 1;
+      animation: mistDrift 6s ease-in-out infinite alternate
+    }
+
+    @keyframes mistDrift {
+      from {
+        transform: translateX(-20px)
+      }
+
+      to {
+        transform: translateX(20px)
+      }
+    }
+
+    /* ============ 天气/场地特效增强版 ============ */
+
+    /* --- 终结之地：猛烈的灼热晴天（与普通晴天区分） --- */
+    #bscene.wx-desolate::before {
+      background: linear-gradient(180deg, #8a2f12 0%, #d95f22 38%, #f2953a 43%, #b35530 66%, #6e2f1c 100%);
+      opacity: 1
+    }
+
+    #bscene.wx-desolate .bsun {
+      background: radial-gradient(circle at 38% 38%, #fff6d8, #ffd27a 55%, #ff9a3c);
+      box-shadow: 0 0 140px 70px rgba(255, 150, 60, .95), 0 0 280px 130px rgba(255, 90, 30, .45);
+      transform: scale(1.35)
+    }
+
+    #bscene.wx-desolate .atmo-sunray {
+      opacity: 1;
+      background: radial-gradient(circle at 12% 10%, rgba(255, 200, 110, .75), transparent 42%),
+        repeating-conic-gradient(from 0deg at 12% 10%, rgba(255, 190, 90, .3) 0deg 5deg, transparent 5deg 12deg)
+    }
+
+    /* 灼热空气扭曲：热浪上升 */
+    .atmo-heat {
+      background: repeating-linear-gradient(0deg, transparent 0 34px, rgba(255, 190, 120, .1) 34px 38px, transparent 38px 92px);
+      animation: heatRise 1.6s linear infinite
+    }
+
+    #bscene.wx-desolate .atmo-heat {
+      opacity: .9
+    }
+
+    @keyframes heatRise {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: -30px -150px
+      }
+    }
+
+    /* 终结之地火星飞尘 */
+    #bscene.wx-desolate .atmo-deltamote {
+      opacity: .9;
+      background-image:
+        radial-gradient(2px 2px at 20% 24%, rgba(255, 190, 110, .8) 50%, transparent 51%),
+        radial-gradient(2px 2px at 58% 48%, rgba(255, 160, 80, .6) 50%, transparent 51%),
+        radial-gradient(3px 3px at 80% 30%, rgba(255, 200, 120, .55) 50%, transparent 51%),
+        radial-gradient(2px 2px at 40% 70%, rgba(255, 170, 90, .5) 50%, transparent 51%);
+      animation: deltaMote 3.4s linear infinite
+    }
+
+    #bscene.wx-desolate .plat {
+      filter: brightness(1.06) saturate(1.35) hue-rotate(-14deg)
+    }
+
+    /* --- 雨天：离散雨滴下落（远景层：细密小滴分散排布） --- */
+    .atmo-rain {
+      background-image:
+        radial-gradient(ellipse 2px 9px at 18% 22%, rgba(190, 220, 255, .85), transparent 72%),
+        radial-gradient(ellipse 2px 8px at 55% 48%, rgba(175, 210, 252, .7), transparent 72%),
+        radial-gradient(ellipse 2px 10px at 82% 18%, rgba(185, 218, 255, .8), transparent 72%),
+        radial-gradient(ellipse 2px 7px at 36% 78%, rgba(165, 205, 250, .6), transparent 72%),
+        radial-gradient(ellipse 2px 8px at 92% 62%, rgba(175, 212, 255, .65), transparent 72%);
+      background-size: 150px 180px;
+      background-repeat: repeat;
+      animation: rainDrop 1.05s linear infinite
+    }
+
+    #bscene.wx-rain .atmo-rain {
+      opacity: .95
+    }
+
+    @keyframes rainDrop {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 0 180px
+      }
+    }
+
+    /* 近景雨滴层：更粗更快的雨滴 */
+    .atmo-rain2 {
+      background-image:
+        radial-gradient(ellipse 3px 12px at 30% 40%, rgba(210, 232, 255, .9), transparent 72%),
+        radial-gradient(ellipse 3px 11px at 70% 80%, rgba(195, 222, 255, .8), transparent 72%),
+        radial-gradient(ellipse 3px 10px at 12% 88%, rgba(205, 228, 255, .75), transparent 72%),
+        radial-gradient(ellipse 3px 12px at 55% 14%, rgba(200, 225, 255, .85), transparent 72%);
+      background-size: 200px 240px;
+      background-repeat: repeat;
+      animation: rainDrop2 .8s linear infinite
+    }
+
+    #bscene.wx-rain .atmo-rain2 {
+      opacity: .9
+    }
+
+    @keyframes rainDrop2 {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 0 240px
+      }
+    }
+
+    #bscene.wx-rain::before {
+      background: linear-gradient(180deg, #2b3852 0%, #4a5f83 42%, #5f8a6c 43%, #3d6449 68%, #27402f 100%);
+      opacity: 1
+    }
+
+    /* --- 始源之海：暴雨倾盆（比普通雨天更密更粗更快）+ 深青天色 + 闪电 --- */
+    #bscene.wx-primordial::before {
+      background: linear-gradient(180deg, #12303f 0%, #1f5468 38%, #2c6a70 43%, #1d5c5e 68%, #123c42 100%);
+      opacity: 1
+    }
+
+    #bscene.wx-primordial .bcloud,
+    #bscene.wx-primordial .bcloud::before {
+      background: rgba(30, 62, 82, .95)
+    }
+
+    #bscene.wx-primordial .atmo-rain {
+      opacity: 1;
+      background-image:
+        radial-gradient(ellipse 2px 10px at 18% 22%, rgba(190, 220, 255, .95), transparent 72%),
+        radial-gradient(ellipse 2px 9px at 55% 48%, rgba(175, 210, 252, .8), transparent 72%),
+        radial-gradient(ellipse 2px 11px at 82% 18%, rgba(185, 218, 255, .9), transparent 72%),
+        radial-gradient(ellipse 2px 8px at 36% 78%, rgba(165, 205, 250, .7), transparent 72%),
+        radial-gradient(ellipse 2px 9px at 92% 62%, rgba(175, 212, 255, .75), transparent 72%),
+        radial-gradient(ellipse 2px 10px at 8% 55%, rgba(180, 215, 255, .8), transparent 72%),
+        radial-gradient(ellipse 2px 9px at 68% 92%, rgba(170, 208, 252, .7), transparent 72%);
+      background-size: 110px 130px;
+      animation: rainDropP .7s linear infinite
+    }
+
+    #bscene.wx-primordial .atmo-rain2 {
+      opacity: 1;
+      background-image:
+        radial-gradient(ellipse 3px 13px at 30% 40%, rgba(210, 232, 255, .95), transparent 72%),
+        radial-gradient(ellipse 3px 12px at 70% 80%, rgba(195, 222, 255, .85), transparent 72%),
+        radial-gradient(ellipse 3px 11px at 12% 88%, rgba(205, 228, 255, .8), transparent 72%),
+        radial-gradient(ellipse 3px 13px at 55% 14%, rgba(200, 225, 255, .9), transparent 72%);
+      background-size: 150px 180px;
+      animation: rainDrop2P .5s linear infinite
+    }
+
+    @keyframes rainDropP {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 0 130px
+      }
+    }
+
+    @keyframes rainDrop2P {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 0 180px
+      }
+    }
+
+    /* 闪电闪烁 */
+    #bscene.wx-primordial .atmo-heat {
+      opacity: 1;
+      background: radial-gradient(ellipse 55% 38% at 72% 10%, rgba(210, 235, 255, .85), transparent 62%);
+      mix-blend-mode: screen;
+      animation: primeFlash 7s steps(1) infinite
+    }
+
+    @keyframes primeFlash {
+      0%,
+      84%,
+      100% {
+        opacity: 0
+      }
+
+      86%,
+      90% {
+        opacity: 1
+      }
+
+      88% {
+        opacity: .35
+      }
+
+      92% {
+        opacity: 1
+      }
+    }
+
+    #bscene.wx-primordial .plat {
+      filter: brightness(.9) saturate(.8) hue-rotate(160deg)
+    }
+
+    /* --- 电气场地：地面泛黄 + 电流涌动（能量光斑脉冲，无条纹） --- */
+    .atmo-electric {
+      background:
+        radial-gradient(ellipse 70% 26% at 50% 88%, rgba(255, 226, 90, .5), rgba(255, 226, 90, .18) 55%, transparent 78%),
+        radial-gradient(ellipse 42% 14% at 28% 90%, rgba(150, 225, 255, .32), transparent 70%),
+        radial-gradient(ellipse 42% 14% at 74% 90%, rgba(255, 240, 150, .32), transparent 70%);
+      animation: elecSurge 1.1s ease-in-out infinite alternate
+    }
+
+    #bscene.tr-electric .atmo-electric {
+      opacity: 1
+    }
+
+    @keyframes elecSurge {
+      from {
+        background-size: 100% 100%, 100% 100%, 100% 100%;
+        filter: brightness(.85)
+      }
+
+      to {
+        background-size: 110% 112%, 114% 116%, 114% 116%;
+        filter: brightness(1.18)
+      }
+    }
+
+    #bscene.tr-electric .atmo-terr {
+      background: linear-gradient(0deg, rgba(255, 220, 60, .6), rgba(255, 220, 60, .16) 45%, transparent 70%)
+    }
+
+    /* --- 精神场地：地面粉紫光晕 + 粉色粒子上升（涟漪已删） --- */
+    #bscene.tr-psychic .atmo-terr {
+      background: linear-gradient(0deg, rgba(232, 110, 222, .7), rgba(232, 110, 222, .25) 45%, transparent 72%)
+    }
+
+    #bscene.tr-psychic .atmo-deltamote {
+      opacity: .9;
+      background-image:
+        radial-gradient(2px 2px at 22% 26%, rgba(255, 170, 255, .85) 50%, transparent 51%),
+        radial-gradient(3px 3px at 60% 40%, rgba(200, 140, 255, .7) 50%, transparent 51%),
+        radial-gradient(2px 2px at 80% 62%, rgba(255, 190, 255, .6) 50%, transparent 51%);
+      animation: moteRise 3s linear infinite
+    }
+
+    /* --- 德尔塔气流：一团团灰色气流极速掠过（不透明、无缝平铺、无条纹；气团完整置于单元内不被裁剪；
+         层向两侧大幅扩展，气团在画面外完整成形后再滑入/滑出，屏幕边缘不再出现半团） --- */
+    .atmo-delta {
+      left: -600px;
+      right: -600px;
+      background-image:
+        radial-gradient(ellipse 240px 52px at 140px 24%, #9aa5a0, transparent 72%),
+        radial-gradient(ellipse 300px 60px at 340px 42%, #8d9995, transparent 72%),
+        radial-gradient(ellipse 200px 44px at 560px 22%, #a3adaa, transparent 72%),
+        radial-gradient(ellipse 340px 66px at 720px 55%, #95a09c, transparent 72%),
+        radial-gradient(ellipse 250px 54px at 880px 30%, #a8b1ae, transparent 72%),
+        radial-gradient(ellipse 280px 58px at 420px 48%, #919c98, transparent 72%),
+        radial-gradient(ellipse 220px 48px at 950px 40%, #9fa9a5, transparent 72%);
+      background-size: 1100px 100%;
+      background-repeat: repeat-x;
+      animation: deltaDriftR 2.4s linear infinite
+    }
+
+    #bscene.wx-delta .atmo-delta {
+      opacity: 1
+    }
+
+    @keyframes deltaDriftR {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 1100px 0
+      }
+    }
+
+    /* ============ 性能优化：隐藏态暂停空转动画 ============ */
+    /* 极巨风暴 / 太晶光环 / 天气氛围等常驻动画层平时 opacity 为 0 却仍在逐帧空转，
+       此处仅在真正显示时恢复播放（原特效与动画本身完全不变） */
+    #bscene .atmo-sand,
+    #bscene .atmo-deltamote,
+    #bscene .atmo-heat,
+    #bscene .atmo-rain,
+    #bscene .atmo-rain2,
+    #bscene .atmo-electric,
+    #bscene .atmo-delta,
+    #bscene .atmo-snow,
+    #bscene .atmo-mist,
+    #bscene #dynastorm::before,
+    #bscene #dynastorm::after,
+    #bscene .teraring,
+    #bscene .megaAura {
+      animation-play-state: paused
+    }
+
+    #bscene.wx-sand .atmo-sand,
+    #bscene.wx-delta .atmo-deltamote,
+    #bscene.wx-delta .atmo-delta,
+    #bscene.wx-desolate .atmo-deltamote,
+    #bscene.wx-desolate .atmo-heat,
+    #bscene.wx-rain .atmo-rain,
+    #bscene.wx-rain .atmo-rain2,
+    #bscene.wx-primordial .atmo-rain,
+    #bscene.wx-primordial .atmo-rain2,
+    #bscene.wx-primordial .atmo-heat,
+    #bscene.tr-electric .atmo-electric,
+    #bscene.tr-psychic .atmo-deltamote,
+    #bscene.wx-hail .atmo-snow,
+    #bscene.tr-grassy .atmo-snow,
+    #bscene.tr-misty .atmo-mist,
+    #bscene.dyna #dynastorm::before,
+    #bscene.dyna #dynastorm::after,
+    #bscene .plat.teraOn .teraring,
+    #bscene .megaAura.on {
+      animation-play-state: running
+    }
+
+
+    /* ============ 华丽特效库（FX引擎） ============ */
+    /* ★ 后景层（宠物身后光环/阵列）与前景 Canvas（高帧率粒子/雨雪流光） */
+    #fxlayer-back {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+      contain: layout style
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 19
+    }
+
+    /* ★ 特效层独立合成层：隔离重绘与布局，粒子动画不再触发场景/UI 重绘（观感不变） */
+    #fxlayer {
+      contain: layout style;
+      will-change: transform;
+    }
+
+    .fxp {
+      position: absolute;
+      z-index: 8;
+      pointer-events: none;
+      line-height: 1;
+      text-shadow: 0 0 8px currentColor, 0 0 2px #fff;
+      animation-fill-mode: forwards
+    }
+
+    /* ---- 冲击环 ---- */
+    .fxRing {
+      position: absolute;
+      z-index: 8;
+      width: 80px;
+      height: 80px;
+      border: 5px solid #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 24px currentColor, inset 0 0 16px currentColor, 0 0 30px -4px currentColor;
+      animation: fxRingB .55s ease-out forwards
+    }
+
+    @keyframes fxRingB {
+      0% {
+        transform: scale(.25);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(2.6);
+        opacity: 0
+      }
+    }
+
+    .fxRingBig {
+      width: 140px;
+      height: 140px;
+      border-width: 7px;
+      animation: fxRingBigB .65s ease-out forwards
+    }
+
+    @keyframes fxRingBigB {
+      0% {
+        transform: scale(.2);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(3.6);
+        opacity: 0
+      }
+    }
+
+    /* ---- 投射物（核心+外壳） ---- */
+    .fxProj {
+      position: absolute;
+      z-index: 9;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px currentColor);
+      animation: fxProj .3s ease-in forwards
+    }
+
+    @keyframes fxProj {
+      0% {
+        transform: translate(0, 0) scale(.5);
+        opacity: 1
+      }
+
+      70% {
+        opacity: 1
+      }
+
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.25);
+        opacity: 0
+      }
+    }
+
+    .fxProj.core {
+      width: 9px;
+      height: 9px;
+      margin: 6.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 20%, transparent 70%);
+      filter: none;
+      box-shadow: 0 0 6px #fff
+    }
+
+    .fxProj.bolt {
+      width: 30px;
+      height: 8px;
+      border-radius: 4px;
+      animation: fxProjB .26s ease-in forwards
+    }
+
+    @keyframes fxProjB {
+      0% {
+        transform: translate(0, 0) scaleX(.4);
+        opacity: 1
+      }
+
+      100% {
+        transform: translate(var(--dx), var(--dy)) scaleX(1.4);
+        opacity: 0
+      }
+    }
+
+    /* ---- 光束/能量线 ---- */
+    .fxBeam {
+      position: absolute;
+      z-index: 8;
+      height: 8px;
+      border-radius: 6px;
+      transform-origin: left center;
+      pointer-events: none;
+      filter: drop-shadow(0 0 10px currentColor);
+      animation: fxBeamA .34s ease-out forwards
+    }
+
+    @keyframes fxBeamA {
+      0% {
+        opacity: 0;
+        transform: rotate(var(--rot)) scaleX(.15)
+      }
+
+      18% {
+        opacity: 1
+      }
+
+      70% {
+        opacity: .9
+      }
+
+      100% {
+        opacity: 0;
+        transform: rotate(var(--rot)) scaleX(1)
+      }
+    }
+
+    /* ---- 刀光 ---- */
+    .fxArc {
+      position: absolute;
+      z-index: 8;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      pointer-events: none;
+      border: 6px solid transparent;
+      border-top-color: currentColor;
+      border-left-color: currentColor;
+      filter: drop-shadow(0 0 8px currentColor);
+      animation: fxArcA .34s ease-out forwards
+    }
+
+    @keyframes fxArcA {
+      0% {
+        transform: rotate(var(--rot, 0deg)) scale(.4);
+        opacity: 1
+      }
+
+      100% {
+        transform: rotate(calc(var(--rot, 0deg) + 120deg)) scale(1.35);
+        opacity: 0
+      }
+    }
+/* ---- 上升光带 / 音波环 ---- */
+    .fxWave {
+      position: absolute;
+      z-index: 8;
+      width: 120px;
+      height: 60px;
+      border-radius: 50%;
+      pointer-events: none;
+      border: 4px solid currentColor;
+      border-left-color: transparent;
+      border-right-color: transparent;
+      filter: drop-shadow(0 0 8px currentColor);
+      animation: fxWaveA .5s ease-out forwards
+    }
+
+    @keyframes fxWaveA {
+      0% {
+        transform: scale(.3);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(1.5);
+        opacity: 0
+      }
+    }
+
+    .fxGust {
+      position: absolute;
+      z-index: 8;
+      width: 130px;
+      height: 7px;
+      border-radius: 5px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, currentColor, transparent);
+      filter: blur(1px);
+      animation: fxGustA .5s ease-out forwards
+    }
+
+    @keyframes fxGustA {
+      0% {
+        transform: translateX(0) scaleX(.3);
+        opacity: 1
+      }
+
+      100% {
+        transform: translateX(var(--dx)) scaleX(1.4);
+        opacity: 0
+      }
+    }
+
+    /* ---- 全屏闪光（低频：单次淡出） ---- */
+    .fxFlash {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 255, 255, var(--fo)), rgba(255, 255, 255, calc(var(--fo) * .45)) 55%, transparent 80%);
+      animation: fxFlashA .45s ease-out forwards
+    }
+
+    @keyframes fxFlashA {
+      0% {
+        opacity: 1
+      }
+
+      100% {
+        opacity: 0
+      }
+    }
+
+    /* ---- 场景震动（低频：单次小幅） ---- */
+    .fxShk {
+      animation: fxShkA .34s ease-out
+    }
+
+    @keyframes fxShkA {
+      0%,
+      100% {
+        transform: translate(0, 0)
+      }
+
+      22% {
+        transform: translate(-2px, 1px)
+      }
+
+      48% {
+        transform: translate(1.5px, -1px)
+      }
+
+      72% {
+        transform: translate(-1px, .5px)
+      }
+    }
+
+    /* ---- 蓄力/能量柱 ---- */
+    .fxPillar {
+      position: absolute;
+      z-index: 7;
+      width: 150px;
+      height: 300px;
+      transform-origin: top center;
+      pointer-events: none;
+      border-radius: 50% 50% 20px 20px;
+      filter: blur(2px);
+      animation: fxPillarA .55s ease-out forwards
+    }
+
+    @keyframes fxPillarA {
+      /* ★ scaleY 替代 height 动画：全程合成器渲染，不再逐帧触发布局（火柱一次5根并发） */
+      0% {
+        transform: scaleY(.047) translateY(0);
+        opacity: 0
+      }
+
+      30% {
+        opacity: .95
+      }
+
+      100% {
+        transform: scaleY(1) translateY(-300px);
+        opacity: 0
+      }
+    }
+
+    .fxOrb {
+      position: absolute;
+      z-index: 9;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 0 10px currentColor);
+      animation: fxOrbA .7s ease-out forwards
+    }
+
+    @keyframes fxOrbA {
+      0% {
+        transform: scale(.2);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(2.6);
+        opacity: 0
+      }
+    }
+
+    .fxShard {
+      position: absolute;
+      z-index: 8;
+      pointer-events: none;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      animation: fxShardA .6s ease-out forwards
+    }
+
+    @keyframes fxShardA {
+      0% {
+        transform: translate(0, 0) rotate(0);
+        opacity: 1
+      }
+
+      100% {
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+        opacity: 0
+      }
+    }
+
+    .fxPrism {
+      position: absolute;
+      z-index: 9;
+      width: 46px;
+      height: 46px;
+      pointer-events: none;
+      background: conic-gradient(from 0deg, #ff6b6b, #ffd93b, #51cf66, #339af0, #845ef7, #ff6b6b);
+      clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, .8));
+      animation: fxPrismA .55s ease-out forwards
+    }
+
+    @keyframes fxPrismA {
+      0% {
+        transform: scale(.2) rotate(0);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(2.4) rotate(60deg);
+        opacity: 0
+      }
+    }
+
+    /* ============ 异常状态持续浮层（低频呼吸式） ============ */
+    .stfx {
+      position: absolute;
+      /* ★ 异常状态特效在宝可梦信息卡片（.icard z-index:6）下层，精灵（z-index:4）上层 */
+      z-index: 5;
+      pointer-events: none;
+      overflow: visible
+    }
+
+    #estfx {
+      top: 96px;
+      right: 90px;
+      width: 230px;
+      height: 240px
+    }
+
+    #pstfx {
+      bottom: 96px;
+      left: 60px;
+      width: 250px;
+      height: 250px
+    }
+
+    .stfx .flame {
+      position: absolute;
+      bottom: 0;
+      width: 26px;
+      height: 40px;
+      border-radius: 50% 50% 46% 46%;
+      background: radial-gradient(circle at 50% 78%, #ffdf6b 0%, #ff8a2f 48%, rgba(255, 60, 20, .35) 78%);
+      filter: blur(1.5px);
+      animation: stFlame 1.6s ease-in-out infinite alternate
+    }
+
+    @keyframes stFlame {
+      0% {
+        transform: scaleY(.85) rotate(-4deg);
+        opacity: .6
+      }
+
+      100% {
+        transform: scaleY(1.2) rotate(4deg);
+        opacity: .95
+      }
+    }
+
+    .stfx .spark {
+      position: absolute;
+      color: #ffe14a;
+      font-size: 20px;
+      text-shadow: 0 0 8px #ffe14a, 0 0 2px #fff;
+      animation: stSpark 1.1s ease-in-out infinite alternate
+    }
+
+    @keyframes stSpark {
+      0% {
+        opacity: .45;
+        transform: scale(.8)
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1.25)
+      }
+    }
+
+    .stfx .bub {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, #e9b4ff, #a33ea1);
+      filter: blur(.6px);
+      animation: stBub 1.8s ease-in infinite
+    }
+
+    @keyframes stBub {
+      0% {
+        transform: translateY(0) scale(.7);
+        opacity: 0
+      }
+
+      30% {
+        opacity: .9
+      }
+
+      100% {
+        transform: translateY(-64px) scale(1.1);
+        opacity: 0
+      }
+    }
+
+    .stfx .zzz {
+      position: absolute;
+      color: #fff;
+      font-weight: 900;
+      font-size: 22px;
+      font-family: 'Press Start 2P';
+      text-shadow: 0 0 8px #9fe8f5, 0 0 2px #000;
+      animation: stZzz 2.4s ease-out infinite
+    }
+
+    @keyframes stZzz {
+      0% {
+        transform: translateY(0) scale(.5);
+        opacity: 0
+      }
+
+      22% {
+        opacity: 1
+      }
+
+      100% {
+        transform: translateY(-58px) scale(1.4);
+        opacity: 0
+      }
+    }
+
+    .stfx .iceb {
+      position: absolute;
+      width: 8px;
+      height: 16px;
+      background: linear-gradient(180deg, #d8f6ff, #63c5c2);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      filter: drop-shadow(0 0 4px #9fe8f5);
+      animation: stIce .9s ease-in infinite
+    }
+
+    @keyframes stIce {
+      0% {
+        transform: translateY(-10px) rotate(0);
+        opacity: 0
+      }
+
+      40% {
+        opacity: 1
+      }
+
+      100% {
+        transform: translateY(60px) rotate(90deg);
+        opacity: 0
+      }
+    }
+
+    .stfx .confS {
+      position: absolute;
+      color: #ffd93b;
+      font-size: 24px;
+      text-shadow: 0 0 8px #ffd93b, 0 0 2px #fff;
+      animation: stConf 2.2s linear infinite
+    }
+
+    @keyframes stConf {
+      0% {
+        transform: rotate(0) scale(.9);
+        opacity: .7
+      }
+
+      50% {
+        opacity: 1
+      }
+
+      100% {
+        transform: rotate(360deg) scale(1.05);
+        opacity: .7
+      }
+    }
+
+    .stfx .heart {
+      position: absolute;
+      color: #ff7ab8;
+      font-size: 22px;
+      text-shadow: 0 0 8px #ff7ab8, 0 0 2px #fff;
+      animation: stHeart 1.9s ease-out infinite
+    }
+
+    @keyframes stHeart {
+      0% {
+        transform: translateY(0) scale(.5);
+        opacity: 0
+      }
+
+      30% {
+        opacity: 1
+      }
+
+      100% {
+        transform: translateY(-44px) scale(1.25);
+        opacity: 0
+      }
+    }
+
+    .stfx .iceBlock {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      width: 176px;
+      height: 176px;
+      background: radial-gradient(circle at 38% 32%, rgba(200, 245, 255, .85), rgba(120, 200, 230, .55) 58%, rgba(60, 130, 170, .4));
+      clip-path: polygon(22% 4%, 78% 4%, 98% 42%, 78% 96%, 22% 96%, 2% 42%);
+      filter: blur(1px);
+      animation: stIceGlow 1.8s ease-in-out infinite alternate
+    }
+
+    @keyframes stIceGlow {
+      0% {
+        opacity: .72
+      }
+
+      100% {
+        opacity: .95
+      }
+    }
+
+    /* ============ 进化演出元素 ============ */
+    .fxMegaOrb {
+      position: absolute;
+      z-index: 9;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, #fff 30%, var(--c) 60%, transparent 76%);
+      filter: drop-shadow(0 0 8px var(--c));
+      animation: fxMegaOrbA .5s ease-out forwards
+    }
+
+    @keyframes fxMegaOrbA {
+      0% {
+        transform: translate(0, 0) scale(.4);
+        opacity: 1
+      }
+
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.6);
+        opacity: 0
+      }
+    }
+
+    .fxDynaBolt {
+      position: absolute;
+      z-index: 9;
+      width: 10px;
+      height: 240px;
+      transform-origin: top center;
+      pointer-events: none;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(255, 80, 40, .95), rgba(255, 40, 90, .85));
+      filter: drop-shadow(0 0 10px rgba(255, 60, 60, .9));
+      animation: fxDynaBoltA .5s ease-out forwards
+    }
+
+    @keyframes fxDynaBoltA {
+      /* ★ scaleY 替代 height 动画：全程合成器渲染（超极巨雷柱一次5根并发） */
+      0% {
+        transform: scaleY(0) translateY(0);
+        opacity: .9
+      }
+
+      100% {
+        transform: scaleY(1) translateY(-240px);
+        opacity: 0
+      }
+    }
+
+    .fxTeraChip {
+      position: absolute;
+      z-index: 9;
+      pointer-events: none;
+      background: linear-gradient(135deg, #fff, var(--c));
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+      filter: drop-shadow(0 0 6px var(--c));
+      animation: fxTeraChipA .55s ease-out forwards
+    }
+
+    @keyframes fxTeraChipA {
+      0% {
+        transform: translate(0, 0) scale(.5) rotate(0);
+        opacity: 1
+      }
+
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(90deg);
+        opacity: 0
+      }
+    }
+
+    /* 群聚变形：绿光凝聚（中心光球亮起并膨胀消散） */
+    @keyframes fxGlowA {
+      0% {
+        transform: scale(.15);
+        opacity: 0
+      }
+
+      35% {
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(2.6);
+        opacity: 0
+      }
+    }
+
+    /* 发号施令：米立龙被吞入时的缩小消失动画 */
+    @keyframes cmdHideA {
+      0% {
+        transform: scale(1);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(.1);
+        opacity: 0
+      }
+    }
+
+    #espr.cmdHide,
+    #espr2.cmdHide,
+    #pspr.cmdHide,
+    #pspr2.cmdHide {
+      animation: cmdHideA .4s ease-in forwards
+    }
+
+    /* ============ 华丽特效 2.0：大尺寸球体 / 天际闪电 / 加粗光束 ============ */
+    .fxOrbBig {
+      position: absolute;
+      z-index: 9;
+      pointer-events: none;
+      animation: fxOrbTravel .42s ease-in forwards
+    }
+
+    @keyframes fxOrbTravel {
+      0% {
+        transform: translate(0, 0) scale(.45);
+        opacity: 0
+      }
+
+      14% {
+        opacity: 1
+      }
+
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(1.2);
+        opacity: 0
+      }
+    }
+
+    .fxOrbAura {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: fxOrbPulse .28s ease-in-out infinite alternate
+    }
+
+    @keyframes fxOrbPulse {
+      0% {
+        transform: scale(.9)
+      }
+
+      100% {
+        transform: scale(1.12)
+      }
+    }
+
+    .fxOrbCore {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: fxOrbCorePulse .3s ease-in-out infinite alternate
+    }
+
+    @keyframes fxOrbCorePulse {
+      0% {
+        transform: scale(.94)
+      }
+
+      100% {
+        transform: scale(1.04)
+      }
+    }
+
+    .fxOrbRing {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      transform: translate(-50%, -50%);
+      animation: fxOrbRingA .4s linear infinite;
+      pointer-events: none
+    }
+
+    .fxOrbRing.r2 {
+      animation-direction: reverse;
+      animation-duration: .55s
+    }
+
+    @keyframes fxOrbRingA {
+      to {
+        transform: translate(-50%, -50%) rotate(360deg)
+      }
+    }
+
+    .fxTrail {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+      animation: fxTrailA .5s ease-out forwards
+    }
+
+    @keyframes fxTrailA {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: .9
+      }
+
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(.4);
+        opacity: 0
+      }
+    }
+
+    .fxBoltSvg {
+      position: absolute;
+      z-index: 10;
+      pointer-events: none;
+      filter: drop-shadow(0 0 10px currentColor);
+      animation: fxBoltFlicker .55s steps(1, end) forwards
+    }
+
+    @keyframes fxBoltFlicker {
+      0% {
+        opacity: 0;
+        transform: scale(.6)
+      }
+
+      8% {
+        opacity: 1
+      }
+
+      16% {
+        opacity: .2
+      }
+
+      24% {
+        opacity: 1
+      }
+
+      34% {
+        opacity: .3
+      }
+
+      44% {
+        opacity: 1
+      }
+
+      58% {
+        opacity: .9
+      }
+
+      100% {
+        opacity: 0;
+        transform: scale(1.15)
+      }
+    }
+
+    .fxRingBig2 {
+      position: absolute;
+      z-index: 8;
+      width: 130px;
+      height: 130px;
+      border: 8px solid #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 30px currentColor, inset 0 0 20px currentColor, 0 0 34px -6px currentColor;
+      animation: fxRingBigB2 .6s ease-out forwards
+    }
+
+    @keyframes fxRingBigB2 {
+      0% {
+        transform: scale(.2);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(2.2);
+        opacity: 0
+      }
+    }
+
+    .fxStarBurst {
+      position: absolute;
+      z-index: 8;
+      pointer-events: none;
+      width: 26px;
+      height: 26px;
+      clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      animation: fxStarBurstA .6s ease-out forwards
+    }
+
+    @keyframes fxStarBurstA {
+      0% {
+        transform: translate(0, 0) scale(.5) rotate(0);
+        opacity: 1
+      }
+
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(120deg);
+        opacity: 0
+      }
+    }
+
+    .fxBeam2 {
+      position: absolute;
+      z-index: 9;
+      height: 18px;
+      border-radius: 12px;
+      transform-origin: left center;
+      pointer-events: none;
+      filter: drop-shadow(0 0 14px currentColor);
+      animation: fxBeam2A .4s ease-out forwards
+    }
+
+    .fxBeam2 .core {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      height: 6px;
+      width: 100%;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent, #fff 30%, #fff 70%, transparent);
+      border-radius: 6px
+    }
+
+    @keyframes fxBeam2A {
+      0% {
+        opacity: 0;
+        transform: rotate(var(--rot)) scaleX(.12)
+      }
+
+      15% {
+        opacity: 1
+      }
+
+      65% {
+        opacity: .95
+      }
+
+      100% {
+        opacity: 0;
+        transform: rotate(var(--rot)) scaleX(1)
+      }
+    }
+
+    /* ---- 极巨专属元素：横向龙卷风 / 巨型拳影 / 放大刀弧 ---- */
+    .fxCone {
+      position: absolute;
+      z-index: 8;
+      pointer-events: none;
+      transform-origin: left center;
+      filter: drop-shadow(0 0 10px currentColor);
+      animation: fxConeA .5s ease-out forwards
+    }
+
+    @keyframes fxConeA {
+      0% {
+        opacity: 0;
+        transform: rotate(var(--rot)) scaleX(.12)
+      }
+
+      20% {
+        opacity: 1
+      }
+
+      100% {
+        opacity: 0;
+        transform: rotate(var(--rot)) scaleX(1)
+      }
+    }
+
+    .fxFist {
+      position: absolute;
+      z-index: 9;
+      pointer-events: none;
+      filter: drop-shadow(0 0 18px currentColor);
+      animation: fxFistA .4s ease-out forwards
+    }
+
+    @keyframes fxFistA {
+      0% {
+        transform: translate(0, 0) scale(.35);
+        opacity: 0
+      }
+
+      20% {
+        opacity: 1
+      }
+
+      60% {
+        transform: translate(var(--dx), var(--dy)) scale(.95);
+        opacity: 1
+      }
+
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.1);
+        opacity: 0
+      }
+    }
+
+    .fxArc.big {
+      width: 150px;
+      height: 150px;
+      border-width: 9px
+    }
+

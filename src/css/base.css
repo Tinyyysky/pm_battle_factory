@@ -1,0 +1,556 @@
+    /* ---------- panels & buttons ---------- */
+    .panel {
+      background: linear-gradient(180deg, #fffdf4, var(--panel) 40%, var(--panel2));
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 5px #d8cfb4, var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #fff, #e8e2cf);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 900;
+      font-size: 15px;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform .08s, box-shadow .08s, background .2s;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fff8dd, #ffe9a8);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--ink)
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink)
+    }
+
+    .btn.red {
+      background: linear-gradient(180deg, #ff7a5c, #e3350d);
+      color: #fff;
+      text-shadow: 0 1px 0 #7a1c06
+    }
+
+    .btn.red:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ff926f, #f04a1f)
+    }
+
+    .btn.blue {
+      background: linear-gradient(180deg, #6fa8ff, #2a6dd4);
+      color: #fff;
+      text-shadow: 0 1px 0 #123a7a
+    }
+
+    .btn.blue:hover:not(:disabled) {
+      background: linear-gradient(180deg, #8dbcff, #3d7fe6)
+    }
+
+    .btn.small {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 2px;
+      box-shadow: 0 3px 0 var(--ink)
+    }
+
+    .btn.tiny {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-width: 2px;
+      box-shadow: 0 2px 0 var(--ink);
+      border-radius: 7px
+    }
+
+    /* ---------- type badges ---------- */
+    .ty {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 20px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      border: 2px solid rgba(0, 0, 0, .35);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, .4);
+      letter-spacing: 2px;
+      line-height: 1.5
+    }
+
+
+    /* ---------- generic screen header ---------- */
+    .scrHead {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, #312b5e, #241f47);
+      color: #fff;
+      border-bottom: 4px solid #14102a
+    }
+
+    .scrHead h2 {
+      font-family: 'ZCOOL KuaiLe';
+      font-size: 30px;
+      letter-spacing: 3px;
+      text-shadow: 0 2px 0 #000
+    }
+
+    .scrHead .spacer {
+      flex: 1
+    }
+
+    .scrBody {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 20px;
+      position: relative
+    }
+
+
+    /* party / bag overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 8, 25, .82);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .ovBox {
+      width: 88%;
+      max-width: 760px;
+      max-height: 92%;
+      overflow: auto;
+      padding: 16px
+    }
+    .modalClose {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #aaa;
+      z-index: 10;
+      line-height: 1;
+      user-select: none
+    }
+    .modalClose:hover { color: #fff; }
+
+    .slot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: transform .1s, background .15s
+    }
+
+    .slot:hover {
+      background: #fff3c4;
+      transform: translateX(6px)
+    }
+
+    .slot img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain
+    }
+
+    .slot .sname {
+      font-family: 'ZCOOL KuaiLe';
+      font-size: 19px
+    }
+
+    .slot.active {
+      outline: 4px solid var(--gold)
+    }
+
+    .slot.fainted {
+      opacity: .55
+    }
+
+    .ovBox.forced {
+      border-color: #e3350d;
+      animation: forcedPulse 1.2s ease-in-out infinite
+    }
+
+    @keyframes forcedPulse {
+
+      0%,
+      100% {
+        box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 5px #f3b4a4, 0 6px 0 rgba(20, 16, 40, .35), 0 0 0 3px rgba(227, 53, 13, .3)
+      }
+
+      50% {
+        box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 5px #f3b4a4, 0 6px 0 rgba(20, 16, 40, .35), 0 0 0 10px rgba(227, 53, 13, .55)
+      }
+    }
+
+    .itemRow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      cursor: pointer
+    }
+
+    .itemRow:hover {
+      background: #fff3c4
+    }
+
+    .itemRow .cnt {
+      margin-left: auto;
+      font-family: 'Press Start 2P';
+      font-size: 10px
+    }
+
+
+    /* dialog */
+    #dlg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      padding: 14px 20px 18px;
+      display: none
+    }
+
+    #dlg.on {
+      display: block
+    }
+
+    #dlgBox {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 22px 14px;
+      min-height: 110px;
+      position: relative;
+      cursor: pointer
+    }
+
+    #dlgSpeaker {
+      position: absolute;
+      top: -16px;
+      left: 18px;
+      background: var(--red);
+      color: #fff;
+      font-family: 'ZCOOL KuaiLe';
+      padding: 3px 16px;
+      border-radius: 8px;
+      border: 3px solid var(--ink);
+      font-size: 17px;
+      letter-spacing: 2px
+    }
+
+    #dlgText {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.8;
+      padding-top: 8px
+    }
+
+    #dlgSprite {
+      position: absolute;
+      right: -6px;
+      top: -74px;
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 5px 4px rgba(0, 0, 0, .35));
+      animation: bobE 2.4s ease-in-out infinite
+    }
+
+    #dlgChoices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px
+    }
+
+    #dlgChoices .btn {
+      justify-content: flex-start
+    }
+
+
+    /* starter cards */
+    .starterRow {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 14px
+    }
+
+    .starterCard {
+      width: 170px;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer
+    }
+
+    .starterCard img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      image-rendering: pixelated
+    }
+
+    .starterCard:hover {
+      background: #fff3c4;
+      transform: translateY(-6px)
+    }
+
+    /* toast */
+    #toast {
+      position: absolute;
+      top: 1px;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: max-content;
+      transform: translateY(-60px);
+      z-index: 99;
+      background: #26233a;
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 10px;
+      font-weight: 900;
+      transition: transform .35s cubic-bezier(.2, .9, .3, 1.3);
+      border: 2px solid #fff;
+      pointer-events: none
+    }
+
+    #toast.on {
+      transform: translateY(0)
+    }
+
+    /* fade */
+    #fade {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s;
+      z-index: 80
+    }
+
+    #fade.on {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    /* settings row */
+    .setRow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 4px;
+      border-bottom: 2px dashed #d8cfb4;
+      font-weight: 700
+    }
+
+    .setRow .btn {
+      margin-left: auto
+    }
+
+    /* 设置分组（点击展开/收起） */
+    .setGroup {
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      margin-top: 10px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 3px 0 rgba(20, 16, 40, .25)
+    }
+
+    .setGroupHead {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, #fff, #f3ecd6);
+      border: none;
+      cursor: pointer;
+      font-family: 'ZCOOL KuaiLe';
+      font-size: 17px;
+      letter-spacing: 1px;
+      color: var(--ink);
+      text-align: left
+    }
+
+    .setGroupHead:hover {
+      background: linear-gradient(180deg, #fff, #eadfbe)
+    }
+
+    .setGroupHead .sgIcon {
+      color: var(--gold);
+      font-size: 14px;
+      transition: transform .15s
+    }
+
+    .setGroupBody {
+      display: none;
+      padding: 8px 12px 6px;
+      border-top: 2px dashed #d8cfb4
+    }
+
+    .setGroupBody.open {
+      display: block
+    }
+
+    .setGroupBody .setRow:last-child {
+      border-bottom: none
+    }
+
+    /* free builder */
+    #freeWrap {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 14px;
+      height: 100%
+    }
+
+    .pickCell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    .pickCell:hover {
+      background: #dff3ff
+    }
+
+    .pickCell img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain
+    }
+
+    .teamSlot {
+      background: #fff;
+      border: 2px dashed #999;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .teamSlot img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain
+    }
+
+
+    /* ============ 启动加载遮罩 ============ */
+    #bootload {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      background: radial-gradient(ellipse at 50% 28%, #372e5c 0%, #161226 72%);
+      transition: opacity .7s ease;
+      pointer-events: auto
+    }
+
+    #bootload.done {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    /* 精灵球：上下浮动 */
+    #bootload .blBall {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #f7f7f7 0 13px, #3a3a3a 14px 17px, transparent 18px),
+        linear-gradient(180deg, #e3350d 0%, #c22e0d 48%, #2b2b2b 50%, #2b2b2b 52%, #fff 53%, #fff 100%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 -5px 10px rgba(0, 0, 0, .22), inset 0 4px 8px rgba(255, 255, 255, .28);
+      animation: blBob 1.5s ease-in-out infinite
+    }
+
+    /* 旋转光环 */
+    #bootload .blBall::after {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0 66%, rgba(255, 219, 92, .95) 86%, transparent 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      animation: blSpin 1.05s linear infinite
+    }
+
+    @keyframes blBob {
+      0%,
+      100% {
+        transform: translateY(0) scale(1)
+      }
+
+      50% {
+        transform: translateY(-11px) scale(1.04)
+      }
+    }
+
+    @keyframes blSpin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    #bootload .blTxt {
+      color: rgba(255, 255, 255, .72);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      text-indent: 6px;
+      animation: blPulse 1.8s ease-in-out infinite
+    }
+
+    @keyframes blPulse {
+      0%,
+      100% {
+        opacity: .4
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+

@@ -1,0 +1,8 @@
+/* 宝可梦·星辉 (POKEMON STARGLOW) — Modular Stylesheet Barrel */
+@import './css/tokens.css';
+@import './css/base.css';
+@import './css/screens.css';
+@import './css/battle.css';
+@import './css/fx.css';
+@import './css/themes.css';
+@import './css/responsive.css';
